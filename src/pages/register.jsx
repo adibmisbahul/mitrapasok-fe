@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
+import "./register.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 const FORM_KOSONG = { nama: "", email: "", password: "", konfirmasi: "" };
@@ -24,7 +25,7 @@ function ambilRole() {
 
 function IkonMata({ terbuka }) {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg className="register-eye-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path
         fillRule="evenodd"
         clipRule="evenodd"
@@ -116,20 +117,17 @@ export default function Register() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-latar p-4 text-teks">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-6"
-      >
-        <h1 className="text-2xl font-semibold">Daftarkan Staf</h1>
+    <main className="register-page">
+      <form onSubmit={handleSubmit} className="register-card">
+        <h1 className="register-title">Daftarkan Staf</h1>
 
         {error && (
-          <p role="alert" className="rounded-lg bg-tolak/10 p-3 text-sm text-tolak">
+          <p role="alert" className="register-alert register-alert-error">
             {error}
           </p>
         )}
         {sukses && (
-          <p role="status" className="rounded-lg bg-sukses/10 p-3 text-sm text-sukses">
+          <p role="status" className="register-alert register-alert-success">
             {sukses}
           </p>
         )}
@@ -140,10 +138,10 @@ export default function Register() {
 
           return (
             <div key={field.name}>
-              <label htmlFor={field.name} className="block text-sm font-medium">
+              <label htmlFor={field.name} className="register-label">
                 {field.label}
               </label>
-              <div className="relative mt-1">
+              <div className="register-input-wrap">
                 <input
                   id={field.name}
                   name={field.name}
@@ -153,9 +151,7 @@ export default function Register() {
                   placeholder={field.placeholder}
                   autoComplete={isPassword ? "new-password" : "off"}
                   required
-                  className={`w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal text-teks shadow-sm outline-none placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/30 ${
-                    isPassword ? "pr-11" : ""
-                  }`}
+                  className={`register-input${isPassword ? " register-input-password" : ""}`}
                 />
                 {isPassword && (
                   <button
@@ -166,18 +162,18 @@ export default function Register() {
                         ? `Sembunyikan ${field.label.toLowerCase()}`
                         : `Tampilkan ${field.label.toLowerCase()}`
                     }
-                    className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3 text-slate-500 hover:text-teks"
+                    className="register-eye-btn"
                   >
                     <IkonMata terbuka={isTerlihat} />
                   </button>
                 )}
               </div>
               {field.name === "password" && (
-                <ul className="mt-1.5 space-y-0.5 text-xs">
+                <ul className="register-rules">
                   {syaratPassword.map((syarat) => (
                     <li
                       key={syarat.teks}
-                      className={syarat.terpenuhi ? "text-sukses" : "text-slate-500"}
+                      className={syarat.terpenuhi ? "register-rule-met" : "register-rule-pending"}
                     >
                       {syarat.terpenuhi ? "✓" : "•"} {syarat.teks}
                     </li>
@@ -188,11 +184,7 @@ export default function Register() {
           );
         })}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full cursor-pointer rounded-lg bg-primary py-2 font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <button type="submit" disabled={loading} className="register-submit">
           {loading ? "Memproses..." : "Daftarkan"}
         </button>
       </form>
