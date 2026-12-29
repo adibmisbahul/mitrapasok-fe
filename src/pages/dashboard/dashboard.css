@@ -1,0 +1,2204 @@
+/* ==========================================================================
+   1. DESIGN TOKENS — Ubah font, warna, ukuran & rasio baris dari sini
+   ========================================================================== */
+.mp-shell {
+  /* Tipografi (jika pakai Google Fonts, muat tautannya di index.html dulu) */
+  --mp-font:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+
+  /* Warna Brand & Aksen */
+  --mp-primary: #0f766e;
+  --mp-primary-dark: #0d5f59;
+  --mp-primary-light: #2dd4bf;
+  --mp-primary-soft: rgba(15, 118, 110, 0.1);
+  --mp-primary-soft-strong: rgba(15, 118, 110, 0.12);
+  --mp-primary-soft-hover: rgba(15, 118, 110, 0.14);
+  --mp-primary-border: rgba(15, 118, 110, 0.4);
+  --mp-info: #2563eb;
+  --mp-info-light: #60a5fa;
+
+  /* Warna Netral & Permukaan */
+  --mp-bg: #f1f5f9;
+  --mp-surface: #ffffff;
+  --mp-surface-hover: #f8fafc;
+  --mp-border: #e2e8f0;
+  --mp-scrollbar-thumb: #cbd5e1;
+  --mp-overlay: rgba(15, 23, 42, 0.4);
+  --mp-plot-hover: rgba(15, 23, 42, 0.03);
+  --mp-text: #0f172a;
+  --mp-text-secondary: #475569;
+  --mp-text-muted: #64748b;
+  --mp-text-subtle: #94a3b8;
+  --mp-on-primary: #ffffff;
+
+  /* Warna Status */
+  --mp-success: #15803d;
+  --mp-success-soft: #dcfce7;
+  --mp-warning: #f59e0b;
+  --mp-pending: #b45309;
+  --mp-pending-soft: #fef3c7;
+  --mp-danger: #b91c1c;
+  --mp-danger-soft: #fee2e2;
+  --mp-danger-chart: #dc2626;
+  --mp-danger-bright: #ef4444;
+  --mp-danger-light: #f87171;
+
+  /* Elevasi / Shadow */
+  --mp-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03);
+  --mp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --mp-shadow-float: 0 2px 6px rgba(15, 23, 42, 0.1);
+
+  /* Ukuran Kerangka & Grid */
+  --mp-sidebar-w: 238px;
+  --mp-sidebar-w-collapsed: 72px;
+  --mp-header-h: 52px;
+  --mp-gap: 10px;
+  --mp-radius-card: 14px;
+  --mp-radius-control: 8px;
+
+  /* Tinggi 4 baris asimetris:
+     baris 1 (fin/approval) | baris 2 (agent) | offset (selisih price vs po) | baris 4 (panel)
+     - Card 4 (price) = baris 2 + baris 3
+     - Card 5 (po)    = baris 3 + baris 4
+     - Card 6 (panel) = baris 4 (otomatis menyesuaikan sisa di bawah Card 4) */
+  --mp-row-heights: 1.15fr 1.25fr 0.55fr 1.85fr;
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+  font-family: var(--mp-font);
+  text-align: left;
+  z-index: 1;
+}
+
+/* Reset lokal agar tidak bocor ke halaman lain */
+.mp-shell,
+.mp-shell *,
+.mp-shell *::before,
+.mp-shell *::after {
+  box-sizing: border-box;
+}
+
+.mp-shell p,
+.mp-shell h1,
+.mp-shell h2,
+.mp-shell ul {
+  margin: 0;
+  padding: 0;
+}
+
+.mp-shell ul {
+  list-style: none;
+}
+
+:where(.mp-shell button) {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* Fokus keyboard konsisten untuk seluruh kontrol interaktif */
+.mp-nav__item:focus-visible,
+.mp-icon-btn:focus-visible,
+.mp-btn:focus-visible,
+.mp-tab:focus-visible,
+.mp-sidebar__cta-btn:focus-visible,
+.mp-stock-badge:focus-visible,
+.mp-supplier-pill:focus-visible,
+.mp-metric-toggle__btn:focus-visible,
+.mp-mode-switch__btn:focus-visible,
+.mp-legend-row:focus-visible,
+.mp-agent-bar-item:focus-visible,
+.mp-price-col:focus-visible,
+.mp-po-pager__btn:focus-visible,
+.mp-po-feedback__close:focus-visible,
+.mp-trend-dot:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--mp-primary-border);
+}
+
+/* ==========================================================================
+   2. KERANGKA UTAMA (Overlay, Sidebar, Header, Main)
+   ========================================================================== */
+.mp-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--mp-overlay);
+  z-index: 20;
+}
+
+.mp-sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  width: var(--mp-sidebar-w);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--mp-surface);
+  color: var(--mp-text);
+  border-right: 1px solid var(--mp-border);
+  transform: translateX(-100%);
+  transition:
+    transform 0.2s ease,
+    width 0.2s ease;
+}
+
+.mp-sidebar--mobile-open {
+  transform: translateX(0);
+}
+
+.mp-brand {
+  height: var(--mp-header-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--mp-border);
+  flex-shrink: 0;
+}
+
+.mp-brand__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background-color: var(--mp-primary);
+  color: var(--mp-on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mp-brand__text {
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.mp-brand__name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--mp-text);
+  white-space: nowrap;
+}
+
+.mp-brand__tagline {
+  font-size: 10.5px;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+}
+
+.mp-nav {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mp-nav__group-label {
+  padding: 0 10px;
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mp-text-muted);
+}
+
+.mp-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mp-nav__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--mp-radius-control);
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--mp-text-secondary);
+  text-align: left;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mp-nav__item:hover {
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+}
+
+.mp-nav__item--active {
+  background-color: var(--mp-primary-soft);
+  color: var(--mp-primary);
+  font-weight: 600;
+}
+
+.mp-nav__item--active:hover {
+  background-color: var(--mp-primary-soft-hover);
+  color: var(--mp-primary);
+}
+
+.mp-nav__item svg {
+  flex-shrink: 0;
+}
+
+.mp-nav__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-sidebar__cta-wrap {
+  padding: 10px;
+  flex-shrink: 0;
+}
+
+.mp-sidebar__cta {
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+  border: 1px solid var(--mp-border);
+  border-radius: 10px;
+  padding: 11px 12px;
+}
+
+.mp-sidebar__cta-title {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.mp-sidebar__cta-desc {
+  font-size: 11px;
+  color: var(--mp-text-muted);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.mp-sidebar__cta-btn {
+  margin-top: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background-color: var(--mp-primary);
+  color: var(--mp-on-primary);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.mp-sidebar__cta-btn:hover {
+  background-color: var(--mp-primary-dark);
+}
+
+.mp-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mp-header {
+  height: var(--mp-header-h);
+  flex-shrink: 0;
+  background-color: var(--mp-surface);
+  border-bottom: 1px solid var(--mp-border);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mp-header__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 420px;
+  min-width: 0;
+}
+
+.mp-icon-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--mp-radius-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mp-text-secondary);
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.mp-icon-btn:hover {
+  background-color: var(--mp-bg);
+}
+
+.mp-toggle-desktop {
+  display: none;
+}
+
+.mp-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.mp-search__icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mp-text-subtle);
+  display: flex;
+  pointer-events: none;
+}
+
+.mp-search__input {
+  width: 100%;
+  padding: 7px 10px 7px 32px;
+  border-radius: var(--mp-radius-control);
+  border: 1px solid var(--mp-border);
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+  font-size: 12.5px;
+  font-family: inherit;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.mp-search__input::placeholder {
+  color: var(--mp-text-subtle);
+}
+
+.mp-search__input:focus {
+  border-color: var(--mp-primary);
+  box-shadow: 0 0 0 3px var(--mp-primary-soft-hover);
+}
+
+.mp-header__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.mp-notif-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--mp-pending);
+}
+
+.mp-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 1px solid var(--mp-border);
+}
+
+.mp-profile__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--mp-primary-soft);
+  color: var(--mp-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mp-profile__info {
+  display: none;
+  line-height: 1.2;
+}
+
+.mp-profile__name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mp-text);
+}
+
+.mp-profile__role {
+  font-size: 10.5px;
+  color: var(--mp-text-muted);
+}
+
+.mp-main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-empty {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ==========================================================================
+   3. GRID BENTO ASIMETRIS — Card 4 (price) & Card 5 (po) saling silang
+   ========================================================================== */
+.mp-bento {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: var(--mp-row-heights);
+  grid-template-areas:
+    "fin approval"
+    "agent price"
+    "po price"
+    "po panel";
+  gap: var(--mp-gap);
+}
+
+/* ==========================================================================
+   4. KOMPONEN UMUM (Card, Tombol, Badge/Pill, Empty State, Garis Grid)
+   ========================================================================== */
+.mp-card {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border-radius: var(--mp-radius-card);
+  border: 1px solid var(--mp-border);
+  background-color: var(--mp-surface);
+  box-shadow: var(--mp-shadow-card);
+}
+
+.mp-card__head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-title-wrap {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-card__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--mp-text);
+  white-space: nowrap;
+}
+
+.mp-card-empty,
+.mp-panel-empty {
+  flex: 1;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--mp-text-muted);
+  padding: 8px;
+}
+
+.mp-btn {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.mp-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.mp-btn--primary {
+  background-color: var(--mp-primary);
+  color: var(--mp-on-primary);
+}
+
+.mp-btn--primary:hover:not(:disabled) {
+  background-color: var(--mp-primary-dark);
+}
+
+.mp-btn--neutral,
+.mp-po-btn--neutral {
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+  border: 1px solid var(--mp-border);
+}
+
+.mp-btn--neutral:hover:not(:disabled),
+.mp-po-btn--neutral:hover:not(:disabled) {
+  background-color: var(--mp-border);
+}
+
+.mp-pill,
+.mp-fin-badge,
+.mp-stock-badge,
+.mp-po-count-pill,
+.mp-saving-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mp-pill,
+.mp-fin-badge {
+  padding: 2px 7px;
+  font-size: 9.5px;
+}
+
+.mp-po-count-pill,
+.mp-saving-pill {
+  padding: 2px 7px;
+  font-size: 10px;
+}
+
+.mp-stock-badge {
+  padding: 3px 8px;
+  font-size: 10.5px;
+  background-color: var(--mp-pending-soft);
+  color: var(--mp-pending);
+  transition: filter 0.15s ease;
+}
+
+.mp-stock-badge:hover {
+  filter: brightness(0.95);
+}
+
+.mp-po-count-pill {
+  background-color: var(--mp-pending-soft);
+  color: var(--mp-pending);
+}
+
+.mp-saving-pill {
+  background-color: var(--mp-success-soft);
+  color: var(--mp-success);
+}
+
+.mp-pill--primary {
+  background-color: var(--mp-primary-soft-strong);
+  color: var(--mp-primary);
+}
+
+.mp-pill--success {
+  background-color: var(--mp-success-soft);
+  color: var(--mp-success);
+}
+
+.mp-pill--pending {
+  background-color: var(--mp-pending-soft);
+  color: var(--mp-pending);
+}
+
+.mp-pill--danger {
+  background-color: var(--mp-danger-soft);
+  color: var(--mp-danger);
+}
+
+.mp-pill--neutral {
+  background-color: var(--mp-bg);
+  color: var(--mp-text-secondary);
+  border: 1px solid var(--mp-border);
+}
+
+.mp-gridline {
+  display: block;
+  width: 100%;
+  border-top: 1px dashed var(--mp-border);
+}
+
+.mp-gridline--base {
+  border-top-color: transparent;
+}
+
+.mp-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Segmented control bersama (Status Agen & Perbandingan Harga) */
+.mp-metric-toggle,
+.mp-mode-switch {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background-color: var(--mp-bg);
+  border: 1px solid var(--mp-border);
+}
+
+.mp-metric-toggle__btn,
+.mp-mode-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.mp-metric-toggle__btn--active,
+.mp-mode-switch__btn--active {
+  background-color: var(--mp-surface);
+  color: var(--mp-text);
+  box-shadow: var(--mp-shadow-sm);
+}
+
+/* ==========================================================================
+   5. CARD 1: KEUANGAN (fin)
+   ========================================================================== */
+.mp-fin-card {
+  grid-area: fin;
+  gap: 8px;
+}
+
+.mp-fin-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mp-fin-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mp-fin-item {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: var(--mp-bg);
+  border: 1px solid var(--mp-border);
+}
+
+.mp-fin-item__top {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mp-fin-item__name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-fin-badge {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mp-fin-item__value {
+  flex-shrink: 0;
+  line-height: 1.25;
+  font-size: clamp(13px, 1.2vw, 17px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--mp-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   6. CARD 2: STATUS PERSETUJUAN (approval)
+   ========================================================================== */
+.mp-approval-card {
+  grid-area: approval;
+  gap: 6px;
+}
+
+.mp-approval-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mp-donut-col {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.mp-donut {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+}
+
+.mp-donut__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mp-donut__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.mp-donut__pct {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--mp-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-donut__caption {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.mp-approval-legend {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.mp-legend-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 4px;
+  border-bottom: 2px solid var(--mp-border);
+  text-align: left;
+  transition: opacity 0.15s ease;
+}
+
+.mp-legend-row:hover {
+  opacity: 0.78;
+}
+
+.mp-legend-row__left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mp-legend-row__label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--mp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-legend-row__count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mp-text);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   7. CARD 3: STATUS TUGAS AGEN (agent)
+   ========================================================================== */
+.mp-agent-card {
+  grid-area: agent;
+  gap: 6px;
+}
+
+.mp-agent-head {
+  gap: 6px;
+}
+
+.mp-supplier-pill {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: var(--mp-bg);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.mp-supplier-pill:hover {
+  color: var(--mp-primary);
+  border-color: var(--mp-primary-border);
+}
+
+.mp-metric-toggle {
+  border-radius: 999px;
+}
+
+.mp-metric-toggle__btn {
+  width: 24px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mp-agent-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mp-agent-donut-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mp-agent-donut {
+  position: relative;
+  height: 100%;
+  max-height: 118px;
+  min-height: 70px;
+  aspect-ratio: 1 / 1;
+}
+
+.mp-agent-donut__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.mp-agent-arc {
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+}
+
+.mp-agent-donut__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  line-height: 1.05;
+}
+
+.mp-agent-donut__value {
+  font-size: clamp(14px, 1.3vw, 20px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--mp-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-agent-donut__label {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--mp-text-muted);
+  margin-top: 2px;
+}
+
+.mp-agent-tooltip {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+  box-shadow: var(--mp-shadow-float);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mp-text);
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  z-index: 2;
+}
+
+.mp-agent-tooltip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mp-agent-bars {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mp-agent-bar-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border-radius: 4px;
+  text-align: left;
+  transition: opacity 0.18s ease;
+}
+
+.mp-agent-bar-item--dim {
+  opacity: 0.4;
+}
+
+.mp-agent-bar-item__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.mp-agent-bar-item__label {
+  color: var(--mp-text-muted);
+  font-weight: 500;
+}
+
+.mp-agent-bar-item__val {
+  color: var(--mp-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-agent-bar-item__val strong {
+  color: var(--mp-text);
+  font-weight: 700;
+}
+
+.mp-agent-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--mp-bg);
+  overflow: hidden;
+}
+
+.mp-agent-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* ==========================================================================
+   8. CARD 4: PERBANDINGAN HARGA (price)
+   ========================================================================== */
+.mp-price-card {
+  grid-area: price;
+  gap: 6px;
+}
+
+.mp-mode-switch {
+  border-radius: var(--mp-radius-control);
+}
+
+.mp-mode-switch__btn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+}
+
+.mp-price-subbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 16px;
+}
+
+.mp-price-legend {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mp-price-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+}
+
+.mp-price-readout {
+  min-width: 0;
+  font-size: 10.5px;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-price-readout strong {
+  color: var(--mp-text);
+  font-weight: 700;
+}
+
+.mp-price-readout__diff {
+  color: var(--mp-primary);
+  font-weight: 600;
+}
+
+.mp-price-grid-wrap {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  row-gap: 4px;
+  padding-top: 2px;
+}
+
+.mp-price-yaxis {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--mp-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mp-price-plot {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  min-height: 0;
+  border-bottom: 1px solid var(--mp-border);
+}
+
+.mp-price-gridlines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.mp-price-cols {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--mp-bar-count, 5), minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  padding: 0 6px;
+}
+
+.mp-price-col {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 2px;
+  border-radius: 6px 6px 0 0;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mp-price-col:hover {
+  background-color: var(--mp-plot-hover);
+}
+
+.mp-price-col--dim {
+  opacity: 0.35;
+}
+
+.mp-price-bar {
+  flex: 0 1 20px;
+  min-width: 8px;
+  border-radius: 5px 5px 0 0;
+  transition:
+    height 0.28s ease,
+    background-color 0.2s ease;
+}
+
+.mp-price-xaxis {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--mp-bar-count, 5), minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 6px;
+  text-align: center;
+}
+
+.mp-price-xlabel {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-price-xlabel--active {
+  color: var(--mp-text);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   9. CARD 5: PERSETUJUAN PO (po)
+   ========================================================================== */
+.mp-po-card {
+  grid-area: po;
+  gap: 5px;
+}
+
+.mp-po-pager {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mp-po-pager__btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--mp-border);
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mp-po-pager__btn:hover {
+  background-color: var(--mp-border);
+}
+
+.mp-po-pager__idx {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--mp-text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 24px;
+  text-align: center;
+}
+
+.mp-po-meta {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: var(--mp-radius-control);
+  background-color: var(--mp-bg);
+  border: 1px solid var(--mp-border);
+}
+
+.mp-po-meta__left,
+.mp-po-meta__right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mp-po-meta__right {
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.mp-po-number {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mp-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-po-supplier {
+  font-size: 10.5px;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-po-method {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--mp-primary);
+  white-space: nowrap;
+}
+
+.mp-po-total {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mp-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mp-po-feedback {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.mp-po-feedback--approved {
+  background-color: var(--mp-success-soft);
+  color: var(--mp-success);
+}
+
+.mp-po-feedback--rejected {
+  background-color: var(--mp-danger-soft);
+  color: var(--mp-danger);
+}
+
+.mp-po-feedback--info {
+  background-color: var(--mp-primary-soft);
+  color: var(--mp-primary);
+}
+
+.mp-po-feedback__text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-po-feedback__close {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.mp-po-feedback__close:hover {
+  background-color: var(--mp-plot-hover);
+}
+
+.mp-po-reason {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-po-items {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 4px;
+}
+
+.mp-po-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--mp-border);
+}
+
+.mp-po-item:last-child {
+  border-bottom: none;
+}
+
+.mp-po-item__info {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.mp-po-item__name {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mp-text);
+  white-space: nowrap;
+}
+
+.mp-po-item__sub {
+  min-width: 0;
+  font-size: 10px;
+  color: var(--mp-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-po-item__right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-po-qty-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--mp-text-muted);
+}
+
+.mp-po-qty-input {
+  width: 48px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+  border: 1px solid var(--mp-primary);
+  background-color: var(--mp-surface);
+  color: var(--mp-text);
+  font-size: 11px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.mp-po-qty-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--mp-primary-border);
+}
+
+.mp-po-qty-input--invalid {
+  border-color: var(--mp-danger);
+}
+
+.mp-po-qty-input--invalid:focus-visible {
+  box-shadow: 0 0 0 2px var(--mp-danger-soft);
+}
+
+.mp-po-qty-input::-webkit-outer-spin-button,
+.mp-po-qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.mp-po-item__subtotal {
+  min-width: 72px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mp-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mp-po-note {
+  flex-shrink: 0;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--mp-border);
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+  font-size: 11px;
+  font-family: inherit;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.mp-po-note::placeholder {
+  color: var(--mp-text-subtle);
+}
+
+.mp-po-note:focus-visible {
+  border-color: var(--mp-primary);
+  box-shadow: 0 0 0 2px var(--mp-primary-border);
+}
+
+.mp-po-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.mp-po-btn {
+  flex: 1;
+  height: 26px;
+}
+
+.mp-po-btn--danger {
+  background-color: var(--mp-danger-soft);
+  color: var(--mp-danger);
+}
+
+.mp-po-btn--danger:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.mp-po-empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.mp-po-empty__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mp-text);
+}
+
+.mp-po-empty__sub {
+  font-size: 11px;
+  color: var(--mp-text-muted);
+}
+
+/* ==========================================================================
+   10. CARD 6: PANEL TAB (panel)
+   ========================================================================== */
+.mp-panel-card {
+  grid-area: panel;
+  gap: 4px;
+}
+
+.mp-panel-head {
+  border-bottom: 1px solid var(--mp-border);
+  padding-bottom: 6px;
+}
+
+.mp-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mp-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.mp-tab {
+  flex-shrink: 0;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mp-tab:hover {
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+}
+
+.mp-tab--active {
+  background-color: var(--mp-primary-soft);
+  color: var(--mp-primary);
+}
+
+.mp-panel-meta {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.mp-panel-scroll::-webkit-scrollbar,
+.mp-po-items::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.mp-panel-scroll::-webkit-scrollbar-track,
+.mp-po-items::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mp-panel-scroll::-webkit-scrollbar-thumb,
+.mp-po-items::-webkit-scrollbar-thumb {
+  background-color: var(--mp-scrollbar-thumb);
+  border-radius: 999px;
+}
+
+.mp-panel-scroll::-webkit-scrollbar-thumb:hover,
+.mp-po-items::-webkit-scrollbar-thumb:hover {
+  background-color: var(--mp-text-subtle);
+}
+
+.mp-panel-scroll::-webkit-scrollbar-button,
+.mp-po-items::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .mp-panel-scroll,
+  .mp-po-items {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mp-scrollbar-thumb) transparent;
+  }
+}
+
+.mp-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+.mp-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--mp-surface);
+  padding: 3px 10px 4px;
+  border-bottom: 1px solid var(--mp-border);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mp-text-muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mp-table td {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--mp-bg);
+  color: var(--mp-text);
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-table th:first-child,
+.mp-table td:first-child {
+  padding-left: 10px;
+}
+
+.mp-table th:last-child,
+.mp-table td:last-child {
+  padding-right: 0;
+}
+
+.mp-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.mp-table tbody tr:hover td {
+  background-color: var(--mp-surface-hover);
+}
+
+.mp-ta-right,
+.mp-table th.mp-ta-right,
+.mp-table td.mp-ta-right {
+  text-align: right;
+}
+
+.mp-td-strong {
+  font-weight: 600;
+}
+
+.mp-td-muted {
+  color: var(--mp-text-muted);
+}
+
+.mp-td-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-stock-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-stock-cell .mp-td-num {
+  min-width: 36px;
+}
+
+.mp-pill--stock {
+  min-width: 56px;
+  justify-content: center;
+}
+
+.mp-pill--status {
+  min-width: 72px;
+  justify-content: center;
+}
+
+.mp-pill--actor {
+  width: 58px;
+  justify-content: center;
+}
+
+/* Tab Tren */
+.mp-trend-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mp-trend-subbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 10px;
+  font-size: 10.5px;
+}
+
+.mp-trend-caption {
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-trend-readout {
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-trend-readout strong {
+  color: var(--mp-primary);
+}
+
+.mp-trend-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  row-gap: 4px;
+  padding-left: 10px;
+}
+
+.mp-trend-yaxis {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 6px 0 4px;
+  font-size: 9.5px;
+  line-height: 1;
+  color: var(--mp-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mp-trend-plot {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  min-height: 0;
+  border-bottom: 1px solid var(--mp-border);
+}
+
+.mp-trend-gridlines {
+  position: absolute;
+  inset: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.mp-trend-canvas {
+  position: absolute;
+  inset: 6px 18px 0;
+}
+
+.mp-trend-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.mp-trend-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--mp-surface);
+  border: 2.5px solid var(--mp-primary);
+  transform: translate(-50%, -50%);
+  padding: 0;
+  transition: transform 0.15s ease;
+}
+
+.mp-trend-dot--active {
+  transform: translate(-50%, -50%) scale(1.3);
+  background-color: var(--mp-primary);
+}
+
+.mp-trend-xaxis {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  height: 14px;
+  margin: 0 18px;
+}
+
+.mp-trend-xlabel {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+}
+
+.mp-trend-xlabel--active {
+  color: var(--mp-text);
+  font-weight: 700;
+}
+
+/* Tab Log Aktivitas */
+.mp-log-head,
+.mp-log-item {
+  display: grid;
+  grid-template-columns: 62px 132px minmax(0, 1fr) 86px;
+  align-items: center;
+  column-gap: 10px;
+  padding-left: 10px;
+  padding-right: 0;
+}
+
+.mp-log-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--mp-surface);
+  padding-top: 3px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--mp-border);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+}
+
+.mp-log-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-log-item {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--mp-bg);
+}
+
+.mp-log-item:last-child {
+  border-bottom: none;
+}
+
+.mp-log-item:hover {
+  background-color: var(--mp-surface-hover);
+}
+
+.mp-log-item__action {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-log-item__detail {
+  min-width: 0;
+  font-size: 11px;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-log-item__time {
+  font-size: 10px;
+  color: var(--mp-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   11. RESPONSIF — Tepat 1 blok per breakpoint (tanpa saling menimpa)
+   ========================================================================== */
+
+@media (min-width: 640px) {
+  .mp-profile__info {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mp-overlay {
+    display: none;
+  }
+
+  .mp-sidebar {
+    position: relative;
+    transform: translateX(0);
+    flex-shrink: 0;
+  }
+
+  .mp-sidebar--collapsed {
+    width: var(--mp-sidebar-w-collapsed);
+  }
+
+  .mp-sidebar--collapsed .mp-brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .mp-sidebar--collapsed .mp-nav__item {
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .mp-toggle-mobile {
+    display: none;
+  }
+
+  .mp-toggle-desktop {
+    display: inline-flex;
+  }
+
+  .mp-header {
+    padding: 0 20px;
+  }
+
+  .mp-main {
+    padding: 14px 20px;
+  }
+
+  /* Peta 3 kolom × 4 baris asimetris desktop */
+  .mp-bento {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "fin fin approval"
+      "agent price price"
+      "po price price"
+      "po panel panel";
+  }
+}
+
+@media (min-width: 1440px) {
+  .mp-donut {
+    width: 86px;
+    height: 86px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .mp-supplier-pill,
+  .mp-price-readout,
+  .mp-panel-meta,
+  .mp-trend-readout {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .mp-fin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mp-saving-pill {
+    display: none;
+  }
+
+  .mp-mode-switch__btn {
+    padding: 0 6px;
+    font-size: 9.5px;
+  }
+
+  .mp-price-cols,
+  .mp-price-xaxis {
+    gap: 4px;
+    padding: 0 2px;
+  }
+
+  .mp-price-col {
+    gap: 2px;
+  }
+
+  .mp-price-xlabel {
+    font-size: 9.5px;
+  }
+
+  .mp-log-head {
+    display: none;
+  }
+
+  .mp-log-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+}
+
+@media (max-height: 880px) {
+  .mp-agent-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mp-agent-donut-wrap {
+    flex: 0 0 auto;
+  }
+
+  .mp-agent-donut {
+    width: 82px;
+    height: 82px;
+    min-height: 0;
+  }
+
+  .mp-agent-bars {
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+  }
+}
+
+@media (max-height: 660px) {
+  .mp-approval-card,
+  .mp-agent-card {
+    padding: 8px 14px;
+  }
+
+  .mp-donut {
+    width: 56px;
+    height: 56px;
+  }
+
+  .mp-donut__pct {
+    font-size: 11.5px;
+  }
+
+  .mp-approval-legend {
+    gap: 3px;
+  }
+
+  .mp-legend-row {
+    padding: 1px 2px 3px;
+  }
+
+  .mp-agent-donut {
+    width: 74px;
+    height: 74px;
+  }
+
+  .mp-po-card {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+
+  .mp-po-meta {
+    padding: 4px 7px;
+  }
+
+  .mp-po-note,
+  .mp-po-btn {
+    height: 24px;
+  }
+}
+
+@media (max-height: 580px) {
+  .mp-sidebar__cta-desc {
+    display: none;
+  }
+
+  .mp-nav {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .mp-nav__item {
+    padding: 5px 10px;
+    font-size: 12.5px;
+  }
+
+  .mp-main {
+    padding: 10px 16px;
+  }
+
+  .mp-bento {
+    gap: 8px;
+  }
+}

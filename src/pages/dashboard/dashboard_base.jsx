@@ -1,0 +1,243 @@
+import { useMemo, useRef, useState } from "react";
+import "./dashboard.css";
+import Sidebar from "./layout/sidebar";
+import Header from "./layout/header";
+import FinanceCard from "./cards/finance_card";
+import ApprovalStatusCard from "./cards/approvalStatus_card";
+import AgentStatusCard from "./cards/agentStatus_card";
+import PriceComparisonCard from "./cards/priceComparison_card";
+import PoApprovalCard from "./cards/poApproval_card";
+import OperationalPanelCard from "./cards/operationalPanel_card";
+import {
+  INITIAL_ACCOUNTS,
+  INITIAL_ACTIVITY_LOGS,
+  INITIAL_AGENT_TASKS,
+  INITIAL_APPROVALS,
+  INITIAL_CATALOG,
+  INITIAL_PO_HISTORY,
+  INITIAL_PO_QUEUE,
+  INITIAL_PRICE_COMPARISON,
+  INITIAL_TREND_SERIES,
+  SUPPLIER_STATS,
+  USER_PROFILE,
+} from "./dashboard_data";
+import { formatShortDate, formatShortDateTime } from "./formatters";
+
+const calcPoTotal = (items = []) =>
+  items.reduce((sum, item) => sum + item.qty * item.harga, 0);
+
+function Dashboard() {
+  const [activeMenu, setActiveMenu] = useState("overview");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  /* State data dinaikkan ke sini agar aksi di Card 5 langsung menyinkronkan
+     Card 2 (Status Persetujuan) dan Card 6 (Riwayat PO & Log Aktivitas).
+     Saat API backend siap, ganti state ini dengan data dari hook/fetch. */
+  const [poQueue, setPoQueue] = useState(INITIAL_PO_QUEUE);
+  const [approvals, setApprovals] = useState(INITIAL_APPROVALS);
+  const [history, setHistory] = useState(INITIAL_PO_HISTORY);
+  const [logs, setLogs] = useState(INITIAL_ACTIVITY_LOGS);
+  const [poFeedback, setPoFeedback] = useState(null);
+  const logSeqRef = useRef(0);
+
+  const createLogId = () => {
+    logSeqRef.current += 1;
+    return `log-${Date.now()}-${logSeqRef.current}`;
+  };
+
+  const showLabels = sidebarOpen || mobileMenuOpen;
+
+  const lowStockCount = useMemo(
+    () => INITIAL_CATALOG.filter((item) => item.stok < item.stokMin).length,
+    [],
+  );
+
+  const handleSelectMenu = (id) => {
+    setActiveMenu(id);
+    setMobileMenuOpen(false);
+  };
+
+  const handleUpdatePoItems = (poId, updatedItems) => {
+    const targetPo = poQueue.find((po) => po.id === poId);
+    if (!targetPo) return;
+
+    const newTotal = calcPoTotal(updatedItems);
+
+    setPoQueue((prev) =>
+      prev.map((po) =>
+        po.id === poId ? { ...po, items: updatedItems } : po,
+      ),
+    );
+    setHistory((prev) =>
+      prev.map((entry) =>
+        entry.nomor === targetPo.nomor ? { ...entry, total: newTotal } : entry,
+      ),
+    );
+    setLogs((prev) => [
+      {
+        id: createLogId(),
+        pelaku: "user",
+        aksi: "Ubah draf PO",
+        detail: `${USER_PROFILE.name} memperbarui qty ${targetPo.nomor} (${targetPo.pemasok})`,
+        waktu: formatShortDateTime(),
+      },
+      ...prev,
+    ]);
+    setPoFeedback({
+      type: "info",
+      text: `Qty ${targetPo.nomor} diperbarui.`,
+    });
+  };
+
+  const handleDecidePo = (poId, status, noteText = "") => {
+    const targetPo = poQueue.find((po) => po.id === poId);
+    if (!targetPo) return;
+
+    const cleanNote = noteText.trim();
+    const isApproved = status === "approved";
+    const actionLabel = isApproved ? "Setujui PO" : "Tolak PO";
+    const actionPast = isApproved ? "disetujui" : "ditolak";
+    const total = calcPoTotal(targetPo.items);
+
+    setPoQueue((prev) => prev.filter((po) => po.id !== poId));
+
+    setApprovals((prev) =>
+      prev.map((entry) => {
+        if (entry.key === "pending") {
+          return { ...entry, count: Math.max(0, entry.count - 1) };
+        }
+        if (entry.key === status) {
+          return { ...entry, count: entry.count + 1 };
+        }
+        return entry;
+      }),
+    );
+
+    setHistory((prev) => {
+      const exists = prev.some((entry) => entry.nomor === targetPo.nomor);
+      if (exists) {
+        return prev.map((entry) =>
+          entry.nomor === targetPo.nomor
+            ? { ...entry, total, status }
+            : entry,
+        );
+      }
+      return [
+        {
+          id: `h-${targetPo.id}`,
+          nomor: targetPo.nomor,
+          pemasok: targetPo.pemasok,
+          metodeBayar: targetPo.metodeBayar,
+          total,
+          tanggal: formatShortDate(),
+          status,
+        },
+        ...prev,
+      ];
+    });
+
+    setLogs((prev) => [
+      {
+        id: createLogId(),
+        pelaku: "user",
+        aksi: actionLabel,
+        detail: `${USER_PROFILE.name} ${isApproved ? "menyetujui" : "menolak"} ${targetPo.nomor} (${targetPo.pemasok})${cleanNote ? ` — "${cleanNote}"` : ""}`,
+        waktu: formatShortDateTime(),
+      },
+      ...prev,
+    ]);
+
+    setPoFeedback({
+      type: status,
+      text: `${targetPo.nomor} ${actionPast}${cleanNote ? ` · "${cleanNote}"` : ""}`,
+    });
+  };
+
+  const handleResetDemoPo = () => {
+    setPoQueue(INITIAL_PO_QUEUE);
+    setApprovals(INITIAL_APPROVALS);
+    setHistory(INITIAL_PO_HISTORY);
+    setLogs(INITIAL_ACTIVITY_LOGS);
+    setPoFeedback(null);
+  };
+
+  return (
+    <div className="mp-shell">
+      {mobileMenuOpen && (
+        <div
+          className="mp-overlay"
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      <Sidebar
+        activeMenu={activeMenu}
+        isCollapsed={!sidebarOpen}
+        isMobileOpen={mobileMenuOpen}
+        showLabels={showLabels}
+        onSelectMenu={handleSelectMenu}
+      />
+
+      <div className="mp-content">
+        <Header
+          isSidebarOpen={sidebarOpen}
+          isMobileMenuOpen={mobileMenuOpen}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          userProfile={USER_PROFILE}
+          notifCount={poQueue.length}
+          onNotifClick={() => handleSelectMenu("po")}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+        />
+
+        <main className="mp-main">
+          {activeMenu === "overview" ? (
+            <div className="mp-bento">
+              <FinanceCard
+                accounts={INITIAL_ACCOUNTS}
+                onNavigate={handleSelectMenu}
+              />
+              <ApprovalStatusCard
+                approvals={approvals}
+                lowStockCount={lowStockCount}
+                onNavigate={handleSelectMenu}
+              />
+              <AgentStatusCard
+                tasks={INITIAL_AGENT_TASKS}
+                supplierStats={SUPPLIER_STATS}
+                onNavigate={handleSelectMenu}
+              />
+              <PriceComparisonCard
+                items={INITIAL_PRICE_COMPARISON}
+                onNavigate={handleSelectMenu}
+              />
+              <PoApprovalCard
+                queue={poQueue}
+                feedback={poFeedback}
+                onClearFeedback={() => setPoFeedback(null)}
+                onUpdateItems={handleUpdatePoItems}
+                onDecide={handleDecidePo}
+                onResetDemo={handleResetDemoPo}
+              />
+              <OperationalPanelCard
+                catalog={INITIAL_CATALOG}
+                history={history}
+                trendSeries={INITIAL_TREND_SERIES}
+                logs={logs}
+                searchQuery={searchQuery}
+              />
+            </div>
+          ) : (
+            <div className="mp-empty" />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default Dashboard;
