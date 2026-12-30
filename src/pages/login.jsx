@@ -1,13 +1,16 @@
 import { useState } from "react";
 import "./Login.css";
+import { useNavigate } from "react-router-dom";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export default function Login({ onSuccess }) {
+  const navigate = useNavigate()
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -36,16 +39,11 @@ export default function Login({ onSuccess }) {
         return;
       }
 
-       console.log("Login berhasil:", {
-        email: form.email.trim(),
-        user: data.user ?? null,
-        token: data.token,
-        waktu: new Date().toLocaleString("id-ID"),
-      });
 
+      localStorage.setItem("nama", data.user.nama)
       localStorage.setItem("token", data.token);
       if (onSuccess) onSuccess(data);
-    //   else window.location.assign("/");
+      navigate("/dashboard")
     } catch {
       setError("Tidak bisa terhubung ke server");
     } finally {

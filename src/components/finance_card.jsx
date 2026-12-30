@@ -1,5 +1,5 @@
-import { ACCOUNT_TYPE_META } from "../dashboard_data";
-import { formatRupiah } from "../formatters";
+import { ACCOUNT_TYPE_META } from "../data/dashboard_data";
+import { formatRupiah } from "../data/formatters";
 
 const DEFAULT_ACCOUNT_META = { label: "akun", tone: "neutral" };
 
