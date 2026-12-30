@@ -39,7 +39,7 @@ function Dashboard() {
   const [poQueue, setPoQueue] = useState(INITIAL_PO_QUEUE);
   const [approvals, setApprovals] = useState(INITIAL_APPROVALS);
   const [history, setHistory] = useState(INITIAL_PO_HISTORY);
-  const [logs, setLogs] = useState([]);
+  const [logs, setLogs] = useState(INITIAL_ACTIVITY_LOGS);
   const [poFeedback, setPoFeedback] = useState(null);
   const logSeqRef = useRef(0);
   const token = localStorage.getItem("token")
@@ -51,7 +51,6 @@ function Dashboard() {
         Authorization:`Bearer ${token}`
       }
     })
-    // console.log(response.data)
     setLogs(response.data)
   }
 
@@ -76,7 +75,7 @@ function Dashboard() {
     getLogActivity()
   },[])
 
-  console.log("logs ->", logs)
+  // console.log("logs -> ", logs)
   const createLogId = () => {
     logSeqRef.current += 1;
     return `log-${Date.now()}-${logSeqRef.current}`;
@@ -262,7 +261,7 @@ function Dashboard() {
                 catalog={INITIAL_CATALOG}
                 history={history}
                 trendSeries={INITIAL_TREND_SERIES}
-                logs={logs}
+                logs={INITIAL_ACTIVITY_LOGS}
                 searchQuery={searchQuery}
               />
             </div>
