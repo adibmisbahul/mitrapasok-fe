@@ -1,13 +1,14 @@
 import { useMemo, useRef, useState } from "react";
 import "./dashboard.css";
-import Sidebar from "./layout/sidebar";
-import Header from "./layout/header";
-import FinanceCard from "./cards/finance_card";
-import ApprovalStatusCard from "./cards/approvalStatus_card";
-import AgentStatusCard from "./cards/agentStatus_card";
-import PriceComparisonCard from "./cards/priceComparison_card";
-import PoApprovalCard from "./cards/poApproval_card";
-import OperationalPanelCard from "./cards/operationalPanel_card";
+import Sidebar from "../../layouts/sidebar";
+import Header from "../../layouts/header";
+import FinanceCard from "../../components/finance_card";
+import ApprovalStatusCard from "../../components/approvalStatus_card";
+import AgentStatusCard from "../../components/agentStatus_card";
+import PriceComparisonCard from "../../components/priceComparison_card";
+import PoApprovalCard from "../../components/poApproval_card";
+import OperationalPanelCard from "../../components/operationalPanel_card";
+
 import {
   INITIAL_ACCOUNTS,
   INITIAL_ACTIVITY_LOGS,
@@ -20,8 +21,8 @@ import {
   INITIAL_TREND_SERIES,
   SUPPLIER_STATS,
   USER_PROFILE,
-} from "./dashboard_data";
-import { formatShortDate, formatShortDateTime } from "./formatters";
+} from "../../data/dashboard_data";
+import { formatShortDate, formatShortDateTime } from "../../data/formatters";
 
 const calcPoTotal = (items = []) =>
   items.reduce((sum, item) => sum + item.qty * item.harga, 0);

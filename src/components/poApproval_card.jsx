@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatRupiah, toFiniteNumber } from "../formatters";
+import { formatRupiah, toFiniteNumber } from "../data/formatters";
 
 const isValidPositiveQty = (raw) => {
   const num = toFiniteNumber(raw);

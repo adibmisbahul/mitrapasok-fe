@@ -2,7 +2,7 @@ import {
   APPROVAL_DONUT_ORDER,
   APPROVAL_STATUS_META,
   DONUT_CONFIG,
-} from "../dashboard_data";
+} from "../data/dashboard_data";
 
 const FALLBACK_COLOR = "var(--mp-text-subtle)";
 

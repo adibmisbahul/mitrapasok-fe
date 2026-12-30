@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AGENT_TASK_META, DONUT_CONFIG } from "../dashboard_data";
+import { AGENT_TASK_META, DONUT_CONFIG } from "../data/dashboard_data";
 
 const FALLBACK_META = {
   color: "var(--mp-text-subtle)",

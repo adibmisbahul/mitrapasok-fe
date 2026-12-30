@@ -1,5 +1,6 @@
 import Icon from "./icon";
-import { SEARCH_PLACEHOLDER } from "../dashboard_data";
+import { SEARCH_PLACEHOLDER } from "../data/dashboard_data"
+import { useNavigate } from "react-router-dom";
 
 export default function Header({
   isSidebarOpen = true,
@@ -12,7 +13,8 @@ export default function Header({
   onOpenMobileMenu,
   onToggleSidebar,
 }) {
-  const userName = userProfile?.name || "Pengguna";
+  const navigate = useNavigate();
+  const userName = localStorage.getItem("nama")
   const userRole = userProfile?.role || "";
   const notifLabel =
     notifCount > 0
@@ -58,6 +60,7 @@ export default function Header({
       </div>
 
       <div className="mp-header__right">
+        <button className="mp-btn-add-staf" onClick={(e) => navigate("/register")}>add staff</button>
         <button
           type="button"
           className="mp-icon-btn"

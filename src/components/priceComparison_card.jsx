@@ -3,7 +3,7 @@ import {
   formatCompactRupiah,
   formatRupiah,
   toFiniteNumber,
-} from "../formatters";
+} from "../data/formatters";
 
 const toValidPrice = (value) => {
   const num = toFiniteNumber(value);

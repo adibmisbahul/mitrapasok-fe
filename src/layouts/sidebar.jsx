@@ -1,5 +1,5 @@
 import Icon from "./icon";
-import { BRAND, MENU_GROUPS, SIDEBAR_CTA } from "../dashboard_data";
+import { BRAND, MENU_GROUPS, SIDEBAR_CTA } from "../data/dashboard_data";
 
 export default function Sidebar({
   activeMenu,

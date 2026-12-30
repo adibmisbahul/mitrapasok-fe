@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from "react";
-import { LOG_ACTOR_META, PANEL_TABS, PO_STATUS_META } from "../dashboard_data";
-import { formatCompactRupiah, formatRupiah } from "../formatters";
+import { LOG_ACTOR_META, PANEL_TABS, PO_STATUS_META } from "../data/dashboard_data";
+import { formatCompactRupiah, formatRupiah } from "../data/formatters";
+import { useEffect } from "react";
+import axios from "axios";
 
 const computeNiceMax = (rawMax) => {
   if (rawMax <= 0) return 1_000_000;
@@ -66,6 +68,57 @@ function PanelEmpty({ text }) {
 }
 
 function CatalogTab({ rows, isFiltered, panelId, tabId }) {
+  const [data, setData] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const token = localStorage.getItem("token")
+
+  const getData = async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await axios.get("http://localhost:3000/api/stock",{
+      headers: {
+      Authorization: `Bearer ${token}`
+        }
+      });
+      console.log(response)
+      // Menangani respons berupa array langsung atau dibungkus properti `data`
+      const rawItems = Array.isArray(response.data)
+        ? response.data
+        : response.data?.data ?? [];
+
+      const normalizedRows = rawItems.map((item) => ({
+        id: item.id,
+        nama: item.nama,
+        satuan: item.satuan,
+        stok: Number(item.stok ?? 0),
+        stokMin: Number(item.stokMinimum ?? item.stokMin ?? 0),
+        menipis:
+          typeof item.menipis === "boolean"
+            ? item.menipis
+            : Number(item.stok ?? 0) < Number(item.stokMinimum ?? item.stokMin ?? 0),
+        hargaTermurah: item.hargaTermurah ?? null,
+        pemasok: item.pemasok ?? "-",
+        lamaKirim: item.lamaKirim ?? "-",
+      }));
+
+      setData(normalizedRows);
+    } catch (err) {
+      setError(err.message || "Gagal memuat data stok.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getData();
+  }, []);
+
+  // Gunakan `data` dari API jika tersedia; jika `rows` dikirim eksplisit sebagai prop, pakai `rows`
+  const displayRows = rows && rows.length > 0 ? rows : data;
+
   return (
     <div
       id={panelId}
@@ -73,7 +126,11 @@ function CatalogTab({ rows, isFiltered, panelId, tabId }) {
       aria-labelledby={tabId}
       className="mp-panel-scroll"
     >
-      {rows.length > 0 ? (
+      {isLoading ? (
+        <PanelEmpty text="Memuat data stok bahan baku..." />
+      ) : error ? (
+        <PanelEmpty text={`Terjadi kesalahan: ${error}`} />
+      ) : displayRows.length > 0 ? (
         <table className="mp-table">
           <colgroup>
             <col style={{ width: "27%" }} />
@@ -92,8 +149,12 @@ function CatalogTab({ rows, isFiltered, panelId, tabId }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => {
-              const isLow = row.stok < row.stokMin;
+            {displayRows.map((row) => {
+              const isLow =
+                typeof row.menipis === "boolean"
+                  ? row.menipis
+                  : row.stok < row.stokMin;
+
               return (
                 <tr key={row.id}>
                   <td className="mp-td-strong" title={`${row.nama} (${row.satuan})`}>
@@ -114,11 +175,15 @@ function CatalogTab({ rows, isFiltered, panelId, tabId }) {
                     </span>
                   </td>
                   <td className="mp-td-num mp-td-strong">
-                    {formatRupiah(row.hargaTermurah)}
+                    {typeof row.hargaTermurah === "number"
+                      ? formatRupiah(row.hargaTermurah)
+                      : "-"}
                   </td>
                   <td title={row.pemasok}>{row.pemasok}</td>
                   <td className="mp-ta-right mp-td-muted">
-                    {row.lamaKirim} hari
+                    {typeof row.lamaKirim === "number"
+                      ? `${row.lamaKirim} hari`
+                      : row.lamaKirim}
                   </td>
                 </tr>
               );
