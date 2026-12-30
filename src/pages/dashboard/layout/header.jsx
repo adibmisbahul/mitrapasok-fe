@@ -11,6 +11,7 @@ export default function Header({
   onNotifClick,
   onOpenMobileMenu,
   onToggleSidebar,
+  onLogout,
 }) {
   const userName = userProfile?.name || "Pengguna";
   const userRole = userProfile?.role || "";
@@ -70,6 +71,9 @@ export default function Header({
           )}
         </button>
 
+        <button type="button" className="mp-logout-btn" onClick={onLogout}>
+          Logout
+        </button>
         <div className="mp-profile">
           <div className="mp-profile__avatar" aria-hidden="true">
             <Icon name="user" size={15} />

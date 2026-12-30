@@ -2202,3 +2202,16 @@
     gap: 8px;
   }
 }
+
+.mp-logout-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--mp-radius-control);
+  border: 1px solid var(--mp-border);
+  background-color: var(--mp-surface);
+  color: var(--mp-danger);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
