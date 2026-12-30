@@ -28,7 +28,7 @@ const calcPoTotal = (items = []) =>
   items.reduce((sum, item) => sum + item.qty * item.harga, 0);
 
 function Dashboard() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const handleLogout = () => {
     localStorage.removeItem("token");

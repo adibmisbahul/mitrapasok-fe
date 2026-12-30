@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Icon from "./icon";
 import { SEARCH_PLACEHOLDER } from "../dashboard_data";
 
@@ -13,6 +14,7 @@ export default function Header({
   onToggleSidebar,
   onLogout,
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const userName = userProfile?.name || "Pengguna";
   const userRole = userProfile?.role || "";
   const notifLabel =
@@ -71,17 +73,29 @@ export default function Header({
           )}
         </button>
 
-        <button type="button" className="mp-logout-btn" onClick={onLogout}>
-          Logout
-        </button>
-        <div className="mp-profile">
-          <div className="mp-profile__avatar" aria-hidden="true">
-            <Icon name="user" size={15} />
-          </div>
-          <div className="mp-profile__info">
-            <p className="mp-profile__name">{userName}</p>
-            {userRole && <p className="mp-profile__role">{userRole}</p>}
-          </div>
+        <div className="mp-user-menu">
+          <button
+            type="button"
+            className="mp-profile"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+          >
+            <span className="mp-profile__avatar" aria-hidden="true">
+              <Icon name="user" size={15} />
+            </span>
+            <span className="mp-profile__info">
+              <span className="mp-profile__name">{userName}</span>
+              {userRole && <span className="mp-profile__role">{userRole}</span>}
+            </span>
+          </button>
+
+          {menuOpen && (
+            <div className="mp-dropdown">
+              <button type="button" className="mp-dropdown__item" onClick={onLogout}>
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>
