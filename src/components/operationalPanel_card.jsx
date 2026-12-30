@@ -403,6 +403,7 @@ function LogsTab({ logs, isFiltered, panelId, tabId }) {
 
           <ul className="mp-log-list">
             {logs.map((log) => {
+              console.log("kontol", logs)
               const actor = LOG_ACTOR_META[log.pelaku] || LOG_ACTOR_META.user;
               return (
                 <li key={log.id} className="mp-log-item">
