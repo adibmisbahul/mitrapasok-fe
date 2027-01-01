@@ -88,3 +88,8 @@
 }
 .stok-form button:disabled { opacity: 0.6; }
 .stok-form p { width: 100%; margin: 0; font-size: 13px; }
+
+.stok-page { overflow-y: auto; }
+.stok-table-card { flex: none; max-height: 420px; }
+.stok-in { color: var(--mp-success); }
+.stok-out { color: var(--mp-danger); }

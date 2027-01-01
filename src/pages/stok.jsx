@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./stok.css";
 import StokForm from "./stokForm";
+import StokHistory from "./stokHistory";
 
 const API = "http://localhost:3000/api";
 
@@ -96,6 +97,7 @@ function Stok({ searchQuery = "" }) {
           </table>
         </div>
       </div>
+      <StokHistory version={version} searchQuery={searchQuery} />
     </section>
   );
 }
