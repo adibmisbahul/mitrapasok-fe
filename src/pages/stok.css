@@ -67,3 +67,24 @@
 .stok-badge--low { background: var(--mp-pending-soft); color: var(--mp-pending); }
 .stok-info { color: var(--mp-text-muted); }
 .stok-info--error { color: var(--mp-danger); }
+
+.stok-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.stok-form select,
+.stok-form input,
+.stok-form button {
+  padding: 8px 10px;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius-control);
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  font: inherit;
+  font-size: 13px;
+}
+.stok-form input[name="keterangan"] { flex: 1; min-width: 180px; }
+.stok-form button {
+  background: var(--mp-primary);
+  color: var(--mp-on-primary);
+  cursor: pointer;
+}
+.stok-form button:disabled { opacity: 0.6; }
+.stok-form p { width: 100%; margin: 0; font-size: 13px; }

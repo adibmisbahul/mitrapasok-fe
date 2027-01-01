@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import "./stok.css";
+import StokForm from "./stokForm";
 
 const API = "http://localhost:3000/api";
 
@@ -9,6 +10,7 @@ function Stok({ searchQuery = "" }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [onlyLow, setOnlyLow] = useState(false);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -19,7 +21,7 @@ function Stok({ searchQuery = "" }) {
         setError(err.response?.data?.message || "Gagal mengambil data stok.")
       )
       .finally(() => setLoading(false));
-  }, []);
+  }, [version]);
 
   const lowCount = items.filter((item) => item.menipis).length;
   const keyword = searchQuery.trim().toLowerCase();
@@ -43,7 +45,8 @@ function Stok({ searchQuery = "" }) {
           <strong className="stok-warn">{lowCount}</strong>
         </div>
       </div>
-
+      
+      <StokForm items={items} onSaved={() => setVersion((v) => v + 1)} />
       <div className="stok-card stok-table-card">
         <div className="stok-toolbar">
           <h2>Stok Bahan Baku</h2>
