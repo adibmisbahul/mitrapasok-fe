@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
+import axios from "axios";
 import "./register.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -85,32 +86,33 @@ export default function Register() {
 
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({
+      const { data } = await axios.post(
+        `${API_URL}/api/register`,
+        {
           nama: form.nama.trim(),
           email: form.email.trim(),
           password: form.password,
           role: "staf",
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setError(data.message || "Pendaftaran gagal, coba lagi");
-        return;
-      }
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
 
       // data.token sengaja tidak disimpan, supaya pemilik tetap login
       setSukses(`Akun staf ${data.user.nama} berhasil dibuat`);
       setForm(FORM_KOSONG);
       setTampilPassword(TAMPIL_AWAL);
-    } catch {
-      setError("Tidak bisa terhubung ke server");
+    } catch (err) {
+      if (err.response) {
+        // Server merespons dengan status error (4xx / 5xx)
+        setError(err.response.data?.message || "Pendaftaran gagal, coba lagi");
+      } else {
+        // Tidak ada respons dari server (koneksi terputus, server mati, dll.)
+        setError("Tidak bisa terhubung ke server");
+      }
     } finally {
       setLoading(false);
     }

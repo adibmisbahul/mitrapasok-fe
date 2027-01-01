@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./dashboard.css";
 import Sidebar from "../../layouts/sidebar";
@@ -9,9 +9,9 @@ import AgentStatusCard from "../../components/agentStatus_card";
 import PriceComparisonCard from "../../components/priceComparison_card";
 import PoApprovalCard from "../../components/poApproval_card";
 import OperationalPanelCard from "../../components/operationalPanel_card";
+import axios from "axios";
 
 import {
-  INITIAL_ACCOUNTS,
   INITIAL_ACTIVITY_LOGS,
   INITIAL_AGENT_TASKS,
   INITIAL_APPROVALS,
@@ -50,7 +50,40 @@ function Dashboard() {
   const [logs, setLogs] = useState(INITIAL_ACTIVITY_LOGS);
   const [poFeedback, setPoFeedback] = useState(null);
   const logSeqRef = useRef(0);
+  const token = localStorage.getItem("token")
+  const [account, setAccount] = useState([])
 
+  const getLogActivity = async() => {
+    const response = await axios("http://localhost:3000/api/logs",{
+      headers:{
+        Authorization:`Bearer ${token}`
+      }
+    })
+    setLogs(response.data)
+  }
+
+  const getDataAccount = async() => {
+    const response = await axios("http://localhost:3000/api/dashboard",{
+      headers:{
+        Authorization:`Bearer ${token}`
+      }
+    })
+    const data = [
+    { kode: "1101", nama: "Kas", tipe: "aset", saldo: response.data.saldoKas },
+    { kode: "1201", nama: "Pembelian", tipe: "aset", saldo: response.data.pembelianBulanIni},
+    { kode: "2101", nama: "Utang", tipe: "utang", saldo: response.data.utang},
+    { kode: "3101", nama: "Jumlah Menunggu", tipe: "modal", saldo: response.data.jumlahMenunggu },
+    ]
+    console.log(response.data)
+    setAccount(data)
+  }
+
+  useEffect(() => {
+    getDataAccount()
+    getLogActivity()
+  },[])
+
+  // console.log("logs -> ", logs)
   const createLogId = () => {
     logSeqRef.current += 1;
     return `log-${Date.now()}-${logSeqRef.current}`;
@@ -208,7 +241,7 @@ function Dashboard() {
           {activeMenu === "overview" ? (
             <div className="mp-bento">
               <FinanceCard
-                accounts={INITIAL_ACCOUNTS}
+                accounts={account}
                 onNavigate={handleSelectMenu}
               />
               <ApprovalStatusCard
@@ -237,7 +270,7 @@ function Dashboard() {
                 catalog={INITIAL_CATALOG}
                 history={history}
                 trendSeries={INITIAL_TREND_SERIES}
-                logs={logs}
+                logs={INITIAL_ACTIVITY_LOGS}
                 searchQuery={searchQuery}
               />
             </div>

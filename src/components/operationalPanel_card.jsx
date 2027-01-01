@@ -4,6 +4,8 @@ import { formatCompactRupiah, formatRupiah } from "../data/formatters";
 import { useEffect } from "react";
 import axios from "axios";
 
+
+
 const computeNiceMax = (rawMax) => {
   if (rawMax <= 0) return 1_000_000;
   const halfStep = rawMax / 2;
@@ -384,7 +386,49 @@ function TrendTab({ trendData, panelId, tabId }) {
   );
 }
 
-function LogsTab({ logs, isFiltered, panelId, tabId }) {
+const formatLogValue = (value) => {
+  if (value === null || value === undefined || value === "") return "-";
+  if (typeof value === "object") {
+    if (Array.isArray(value)) {
+      return value.map(formatLogValue).join(", ");
+    }
+    return Object.entries(value)
+      .map(
+        ([key, val]) =>
+          `${key}: ${
+            typeof val === "object" && val !== null ? JSON.stringify(val) : (val ?? "-")
+          }`,
+      )
+      .join(", ");
+  }
+  return String(value);
+};
+
+function LogsTab({ isFiltered, panelId, tabId }) {
+  const token = localStorage.getItem("token");
+  const [logs, setLogs] = useState([]);
+
+  const getLogActivity = async () => {
+    try {
+      const response = await axios.get("http://localhost:3000/api/logs", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = Array.isArray(response.data)
+        ? response.data
+        : (response.data?.data ?? []);
+      setLogs(data);
+    } catch (err) {
+      console.error("Gagal mengambil log:", err);
+      setLogs([]);
+    }
+  };
+
+  useEffect(() => {
+    getLogActivity();
+  }, []);
+
   return (
     <div
       id={panelId}
@@ -403,21 +447,32 @@ function LogsTab({ logs, isFiltered, panelId, tabId }) {
 
           <ul className="mp-log-list">
             {logs.map((log) => {
-              const actor = LOG_ACTOR_META[log.pelaku] || LOG_ACTOR_META.user;
+              const pelakuText = formatLogValue(log.pelaku);
+              const aksiText = formatLogValue(log.aksi);
+              const detailText = formatLogValue(log.detail);
+              const waktuText = formatLogValue(log.waktu);
+
               return (
                 <li key={log.id} className="mp-log-item">
                   <span
-                    className={`mp-pill mp-pill--actor mp-pill--${actor.tone}`}
+                    className={`mp-pill mp-pill--actor ${
+                      log.pelaku === "agen" ? "mp-pill--primary" : "mp-pill--neutral"
+                    }`}
                   >
-                    {actor.label}
+                    {pelakuText}
                   </span>
-                  <span className="mp-log-item__action" title={log.aksi}>
-                    {log.aksi}
+                  <span className="mp-log-item__action" title={aksiText}>
+                    {aksiText}
                   </span>
-                  <span className="mp-log-item__detail" title={log.detail}>
-                    {log.detail}
+                  <span
+                    className="mp-log-item__detail"
+                    title={detailText === "-" ? "" : detailText}
+                  >
+                    {detailText}
                   </span>
-                  <span className="mp-log-item__time">{log.waktu}</span>
+                  <span className="mp-log-item__time" title={waktuText}>
+                    {waktuText}
+                  </span>
                 </li>
               );
             })}

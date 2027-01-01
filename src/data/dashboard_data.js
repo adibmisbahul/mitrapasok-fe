@@ -98,6 +98,7 @@ export const PO_STATUS_META = {
 export const LOG_ACTOR_META = {
   agen: { label: "Agen AI", tone: "primary" },
   user: { label: "User", tone: "neutral" },
+  pengguna: { label: "Pengguna", tone: "neutral" },
 };
 
 export const DONUT_CONFIG = {
