@@ -2,7 +2,7 @@ import "./App.css";
 import { Routes, Route } from "react-router-dom";
 import Login from "./pages/login";
 import Register from "./pages/register";
-import Dashboard from "./pages/dashboard/dashboard_base";
+import Dashboard from "./pages/dashboard_base";
 
 function App() {
   return (

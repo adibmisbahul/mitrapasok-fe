@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import "./dashboard.css";
-import Sidebar from "../../layouts/sidebar";
-import Header from "../../layouts/header";
-import FinanceCard from "../../components/finance_card";
-import ApprovalStatusCard from "../../components/approvalStatus_card";
-import AgentStatusCard from "../../components/agentStatus_card";
-import PriceComparisonCard from "../../components/priceComparison_card";
-import PoApprovalCard from "../../components/poApproval_card";
-import OperationalPanelCard from "../../components/operationalPanel_card";
+import Sidebar from "../layouts/sidebar";
+import Header from "../layouts/header";
+import FinanceCard from "../components/finance_card";
+import ApprovalStatusCard from "../components/approvalStatus_card";
+import AgentStatusCard from "../components/agentStatus_card";
+import PriceComparisonCard from "../components/priceComparison_card";
+import PoApprovalCard from "../components/poApproval_card";
+import OperationalPanelCard from "../components/operationalPanel_card";
 import axios from "axios";
 
 import {
@@ -21,8 +21,9 @@ import {
   INITIAL_TREND_SERIES,
   SUPPLIER_STATS,
   USER_PROFILE,
-} from "../../data/dashboard_data";
-import { formatShortDate, formatShortDateTime } from "../../data/formatters";
+} from "../data/dashboard_data";
+import { formatShortDate, formatShortDateTime } from "../data/formatters";
+import { data } from "react-router-dom";
 
 const calcPoTotal = (items = []) =>
   items.reduce((sum, item) => sum + item.qty * item.harga, 0);
@@ -37,13 +38,57 @@ function Dashboard() {
      Card 2 (Status Persetujuan) dan Card 6 (Riwayat PO & Log Aktivitas).
      Saat API backend siap, ganti state ini dengan data dari hook/fetch. */
   const [poQueue, setPoQueue] = useState(INITIAL_PO_QUEUE);
-  const [approvals, setApprovals] = useState(INITIAL_APPROVALS);
+  const [approvals, setApprovals] = useState();
   const [history, setHistory] = useState(INITIAL_PO_HISTORY);
   const [logs, setLogs] = useState(INITIAL_ACTIVITY_LOGS);
   const [poFeedback, setPoFeedback] = useState(null);
   const logSeqRef = useRef(0);
   const token = localStorage.getItem("token")
   const [account, setAccount] = useState([])
+
+  console.log("approvals->",approvals)
+
+const GetDataApprovals = async () => {
+  try {
+    const response = await axios.get("http://localhost:3000/api/approvals", {
+      params: { status: "semua" },
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const list = Array.isArray(response.data)
+      ? response.data
+      : response.data?.data ?? [];
+
+    let menunggu = 0;
+    let approved = 0;
+    let rejected = 0;
+
+    for (let i = 0; i < list.length; i++) {
+      const status = String(list[i]?.status ?? "").toLowerCase();
+
+      if (status === "menunggu" || status === "pending") {
+        menunggu++;
+      } else if (status === "approved" || status === "disetujui") {
+        approved++;
+      } else if (status === "rejected" || status === "ditolak") {
+        rejected++;
+      }
+    }
+
+    const totalDataApproval = [
+      { key: "pending", label: "Menunggu", count: menunggu},
+      { key: "approved", label: "Disetujui", count: approved },
+      { key: "rejected", label: "Ditolak", count: rejected},
+    ]
+    setApprovals(totalDataApproval)
+  } catch (error) {
+    console.error("Gagal mengambil data approvals:", error);
+    throw error;
+  }
+};
+
 
   const getLogActivity = async() => {
     const response = await axios("http://localhost:3000/api/logs",{
@@ -73,6 +118,7 @@ function Dashboard() {
   useEffect(() => {
     getDataAccount()
     getLogActivity()
+    GetDataApprovals()
   },[])
 
   // console.log("logs -> ", logs)
