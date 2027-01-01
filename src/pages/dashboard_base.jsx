@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./dashboard.css";
+import Stok from "./stok";
 import Sidebar from "../layouts/sidebar";
 import Header from "../layouts/header";
 import FinanceCard from "../components/finance_card";
@@ -329,6 +330,8 @@ function Dashboard() {
                 searchQuery={searchQuery}
               />
             </div>
+          ) : activeMenu === "inventory" ? (
+            <Stok searchQuery={searchQuery} />
           ) : (
             <div className="mp-empty" />
           )}
