@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./dashboard.css";
 import Sidebar from "../../layouts/sidebar";
 import Header from "../../layouts/header";
@@ -28,6 +29,13 @@ const calcPoTotal = (items = []) =>
   items.reduce((sum, item) => sum + item.qty * item.harga, 0);
 
 function Dashboard() {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("nama");
+    localStorage.removeItem("token");
+    navigate("/", { replace: true });
+  };
   const [activeMenu, setActiveMenu] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -226,6 +234,7 @@ function Dashboard() {
           onNotifClick={() => handleSelectMenu("po")}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+          onLogout={handleLogout}
         />
 
         <main className="mp-main">

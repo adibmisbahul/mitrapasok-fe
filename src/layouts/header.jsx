@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Icon from "./icon";
 import { SEARCH_PLACEHOLDER } from "../data/dashboard_data"
 import { useNavigate } from "react-router-dom";
@@ -12,9 +13,11 @@ export default function Header({
   onNotifClick,
   onOpenMobileMenu,
   onToggleSidebar,
+  onLogout,
 }) {
   const navigate = useNavigate();
-  const userName = localStorage.getItem("nama")
+  const [menuOpen, setMenuOpen] = useState(false);
+  const userName = localStorage.getItem("nama") || userProfile?.name || "Pengguna";
   const userRole = userProfile?.role || "";
   const notifLabel =
     notifCount > 0
@@ -60,7 +63,7 @@ export default function Header({
       </div>
 
       <div className="mp-header__right">
-        <button className="mp-btn-add-staf" onClick={(e) => navigate("/register")}>add staff</button>
+        <button className="mp-btn-add-staf" onClick={() => navigate("/register")}>add staff</button>
         <button
           type="button"
           className="mp-icon-btn"
@@ -73,14 +76,29 @@ export default function Header({
           )}
         </button>
 
-        <div className="mp-profile">
-          <div className="mp-profile__avatar" aria-hidden="true">
-            <Icon name="user" size={15} />
-          </div>
-          <div className="mp-profile__info">
-            <p className="mp-profile__name">{userName}</p>
-            {userRole && <p className="mp-profile__role">{userRole}</p>}
-          </div>
+        <div className="mp-user-menu">
+          <button
+            type="button"
+            className="mp-profile"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+          >
+            <span className="mp-profile__avatar" aria-hidden="true">
+              <Icon name="user" size={15} />
+            </span>
+            <span className="mp-profile__info">
+              <span className="mp-profile__name">{userName}</span>
+              {userRole && <span className="mp-profile__role">{userRole}</span>}
+            </span>
+          </button>
+
+          {menuOpen && (
+            <div className="mp-dropdown">
+              <button type="button" className="mp-dropdown__item" onClick={onLogout}>
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>
