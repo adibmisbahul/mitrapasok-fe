@@ -55,7 +55,6 @@ export default function Register() {
 
   const syaratPassword = [
     { terpenuhi: form.password.length >= 8, teks: "Minimal 8 karakter" },
-    { terpenuhi: /[A-Z]/.test(form.password), teks: "Mengandung huruf kapital (A-Z)" },
     { terpenuhi: /[0-9]/.test(form.password), teks: "Mengandung angka (0-9)" },
   ];
 
@@ -75,7 +74,7 @@ export default function Register() {
     setSukses("");
 
     if (syaratPassword.some((syarat) => !syarat.terpenuhi)) {
-      setError("Password minimal 8 karakter dan harus mengandung huruf kapital serta angka");
+      setError("Password minimal 8 karakter dan harus mengandung angka");
       return;
     }
 
