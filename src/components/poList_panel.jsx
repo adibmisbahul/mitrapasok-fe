@@ -1,4 +1,4 @@
-// src/pages/poApproval/poList_panel.jsx
+// src/components/poList_panel.jsx
 import React from "react";
 import {
   STATUS_PO_META,
@@ -39,13 +39,22 @@ function PoTableRow({ po, onOpenDetail }) {
       <td data-label="No. PO">
         <div className="poa-cell-content">
           <div className="poa-po-code">{po.nomor}</div>
-          <div className="poa-subtext">{formatTanggal(po.dibuat_pada)}</div>
+          <div className="poa-subtext poa-subtext-nowrap">
+            {formatTanggal(po.dibuat_pada)}
+          </div>
         </div>
       </td>
       <td data-label="Pemasok">
         <div className="poa-cell-content">
-          <div className="poa-cell-strong">{po.supplier_nama}</div>
-          <div className="poa-subtext">{po.supplier_kontak}</div>
+          <div
+            className="poa-cell-strong poa-cell-ellipsis"
+            title={po.supplier_nama}
+          >
+            {po.supplier_nama}
+          </div>
+          <div className="poa-subtext poa-subtext-nowrap">
+            {po.supplier_kontak}
+          </div>
         </div>
       </td>
       <td data-label="Rincian Item">
@@ -56,13 +65,13 @@ function PoTableRow({ po, onOpenDetail }) {
           <div className="poa-subtext">{po.items.length} jenis item</div>
         </div>
       </td>
-      <td data-label="Bayar">
+      <td data-label="Bayar" className="poa-ta-center">
         <span className="poa-method-tag">{po.metode_bayar}</span>
       </td>
       <td data-label="Total" className="poa-ta-right poa-cell-strong poa-num">
         {formatRupiah(total)}
       </td>
-      <td data-label="Status">
+      <td data-label="Status" className="poa-ta-center">
         <span className={`poa-badge is-${statusMeta.tone}`}>
           {statusMeta.label}
         </span>
@@ -89,6 +98,7 @@ export default function PoListPanel({
   totalPoCount,
   filteredPos,
   onOpenDetail,
+  onOpenCreate,
   statusFilter,
   onChangeStatusFilter,
   metodeFilter,
@@ -167,6 +177,14 @@ export default function PoListPanel({
               ))}
             </select>
           </div>
+
+          <button
+            type="button"
+            className="poa-btn poa-btn-primary poa-btn-create"
+            onClick={onOpenCreate}
+          >
+            + Buat PO Manual
+          </button>
         </div>
       </div>
 
@@ -176,20 +194,29 @@ export default function PoListPanel({
             <p className="poa-empty-title">Tidak ada PO yang sesuai filter.</p>
             <p className="poa-empty-sub">
               {isApprovalsTab
-                ? 'Semua antrean PO sudah diputuskan. Buka tab "Semua PO" untuk melihat riwayat.'
+                ? 'Semua antrean PO sudah diputuskan. Buka tab "Semua PO" atau buat PO manual.'
                 : "Coba ubah filter status, metode bayar, atau kata kunci pencarian."}
             </p>
           </div>
         ) : (
           <table className="poa-table">
+            <colgroup>
+              <col style={{ width: "16%" }} />
+              <col style={{ width: "21%" }} />
+              <col style={{ width: "20%" }} />
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "12%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "12%" }} />
+            </colgroup>
             <thead>
               <tr>
                 <th>No. PO</th>
                 <th>Pemasok</th>
                 <th>Rincian Item</th>
-                <th>Bayar</th>
+                <th className="poa-ta-center">Bayar</th>
                 <th className="poa-ta-right">Total</th>
-                <th>Status</th>
+                <th className="poa-ta-center">Status</th>
                 <th className="poa-ta-right">Aksi</th>
               </tr>
             </thead>

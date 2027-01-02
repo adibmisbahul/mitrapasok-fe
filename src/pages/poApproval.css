@@ -1,13 +1,13 @@
-/* src/pages/poApproval/poApproval.css */
+/* src/pages/poApproval.css */
 
 /* =========================================================
-   1. Design Tokens (CSS Variables)
+   1. Design Tokens (Selaras dengan tema teal MitraPasok)
    ========================================================= */
 .poa-main,
 .poa-modal-backdrop {
   --poa-surface: #ffffff;
   --poa-surface-muted: #f8fafc;
-  --poa-surface-hover: #f9fafb;
+  --poa-surface-hover: #f4fbf9;
 
   --poa-border: #e5e7eb;
   --poa-border-strong: #d1d5db;
@@ -16,10 +16,10 @@
   --poa-text-secondary: #4b5563;
   --poa-text-muted: #6b7280;
 
-  --poa-primary: #2563eb;
-  --poa-primary-hover: #1d4ed8;
-  --poa-primary-soft: #eff6ff;
-  --poa-primary-border: #bfdbfe;
+  --poa-primary: #0f766e;
+  --poa-primary-hover: #115e59;
+  --poa-primary-soft: #f0fdfa;
+  --poa-primary-border: #99f6e4;
 
   --poa-success: #059669;
   --poa-success-hover: #047857;
@@ -42,7 +42,7 @@
 
   --poa-radius-sm: 8px;
   --poa-radius-md: 12px;
-  --poa-radius-lg: 16px;
+  --poa-radius-lg: 14px;
   --poa-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
   --poa-shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.18);
 
@@ -59,20 +59,19 @@
   box-sizing: border-box;
 }
 
-/* Mencegah flex-child overflow dari layout shell */
 .mp-content:has(.poa-main) {
   min-width: 0;
 }
 
 /* =========================================================
-   2. Fluid Page Shell & Container (All Screen Sizes)
+   2. Fluid Page Shell & Container
    ========================================================= */
 .poa-main {
   container-type: inline-size;
   container-name: poa-page;
   width: 100%;
   min-width: 0;
-  padding: clamp(14px, 2vw, 28px);
+  padding: clamp(12px, 1.5vw, 20px) clamp(14px, 1.8vw, 24px);
 }
 
 .poa-container {
@@ -81,7 +80,7 @@
   margin-inline: auto;
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 1.6vw, 20px);
+  gap: clamp(12px, 1.3vw, 16px);
   min-width: 0;
 }
 
@@ -91,7 +90,7 @@
 }
 
 /* =========================================================
-   3. KPI Summary Cards
+   3. KPI Summary Cards (Lebih ringkas agar ruang tabel lega)
    ========================================================= */
 .poa-top-section {
   width: 100%;
@@ -101,19 +100,19 @@
 .poa-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.25vw, 16px);
+  gap: clamp(10px, 1.15vw, 14px);
 }
 
 .poa-kpi-card {
   background: var(--poa-surface);
   border: 1px solid var(--poa-border);
   border-radius: var(--poa-radius-md);
-  padding: clamp(14px, 1.4vw, 18px);
+  padding: 13px 16px;
   box-shadow: var(--poa-shadow-card);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -125,7 +124,7 @@
 }
 
 .poa-kpi-label {
-  font-size: clamp(0.78rem, 0.85vw, 0.84rem);
+  font-size: 0.82rem;
   font-weight: 500;
   color: var(--poa-text-muted);
   line-height: 1.3;
@@ -164,12 +163,12 @@
 .poa-kpi-bottom {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
 
 .poa-kpi-value {
-  font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+  font-size: clamp(1.18rem, 1.45vw, 1.4rem);
   font-weight: 700;
   color: var(--poa-text);
   line-height: 1.2;
@@ -177,7 +176,7 @@
 }
 
 .poa-kpi-meta {
-  font-size: clamp(0.75rem, 0.82vw, 0.82rem);
+  font-size: 0.78rem;
   color: var(--poa-text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -192,10 +191,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-radius: var(--poa-radius-md);
   border: 1px solid var(--poa-border);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   line-height: 1.45;
   background: var(--poa-surface);
 }
@@ -244,17 +243,18 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: clamp(14px, 1.5vw, 18px) clamp(14px, 1.8vw, 20px);
+  gap: 10px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--poa-border);
+  background: var(--poa-surface);
 }
 
 .poa-segmented {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px;
-  background: #f3f4f6;
+  padding: 3px;
+  background: #f1f5f9;
   border-radius: 10px;
   flex-shrink: 0;
   max-width: 100%;
@@ -264,15 +264,15 @@
   border: none;
   background: transparent;
   color: var(--poa-text-secondary);
-  font-size: 0.84rem;
+  font-size: 0.81rem;
   font-weight: 500;
-  padding: 7px 12px;
+  padding: 6px 10px;
   border-radius: 7px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
   transition:
     background-color 0.15s ease,
@@ -295,13 +295,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  height: 20px;
+  min-width: 20px;
+  height: 19px;
   padding: 0 6px;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 600;
-  background: #e5e7eb;
+  background: #e2e8f0;
   color: var(--poa-text-secondary);
 }
 
@@ -315,7 +315,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  flex: 1 1 320px;
+  flex: 1 1 380px;
   justify-content: flex-end;
   min-width: 0;
 }
@@ -331,7 +331,7 @@
 .poa-select,
 .poa-textarea {
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   color: var(--poa-text);
   background: var(--poa-surface);
   border: 1px solid var(--poa-border-strong);
@@ -346,21 +346,31 @@
 .poa-select:focus,
 .poa-textarea:focus {
   border-color: var(--poa-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+.poa-input-md {
+  height: 38px;
+  width: 100%;
+  padding: 0 11px;
 }
 
 .poa-search-mini {
   height: 36px;
   padding: 0 12px;
-  flex: 1 1 220px;
-  max-width: 320px;
-  min-width: 170px;
+  flex: 1 1 170px;
+  max-width: 220px;
+  min-width: 150px;
 }
 
 .poa-select-compact {
   height: 36px;
-  padding: 0 28px 0 10px;
+  padding: 0 26px 0 10px;
   cursor: pointer;
+}
+
+.poa-btn-create {
+  flex-shrink: 0;
 }
 
 .poa-full-width {
@@ -368,38 +378,90 @@
 }
 
 /* =========================================================
-   6. Responsive Data Table
+   6. Scrollable & Balanced Data Table
    ========================================================= */
 .poa-table-scroll {
   width: 100%;
+  max-height: clamp(280px, calc(100dvh - 305px), 560px);
+  overflow-y: auto;
   overflow-x: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.poa-table-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.poa-table-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.poa-table-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 999px;
+}
+
+.poa-table-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
 }
 
 .poa-table {
   width: 100%;
-  min-width: 740px;
-  border-collapse: collapse;
-  font-size: 0.86rem;
+  min-width: 900px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.85rem;
 }
 
 .poa-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   text-align: left;
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--poa-text-muted);
   background: var(--poa-surface-muted);
-  padding: 12px clamp(12px, 1.4vw, 18px);
+  padding: 10px 12px;
   border-bottom: 1px solid var(--poa-border);
+  box-shadow: inset 0 -1px 0 var(--poa-border);
   white-space: nowrap;
 }
 
 .poa-table tbody td {
-  padding: 14px clamp(12px, 1.4vw, 18px);
-  border-bottom: 1px solid var(--poa-border);
+  padding: 11px 12px;
+  border-bottom: 1px solid #eef2f6;
   vertical-align: middle;
+}
+
+.poa-table thead th:first-child,
+.poa-table tbody td:first-child {
+  padding-left: 20px;
+}
+
+.poa-table thead th:last-child,
+.poa-table tbody td:last-child {
+  padding-right: 20px;
+}
+
+/* Perataan kolom dengan specificity cukup tinggi agar header & isi sejajar */
+.poa-table thead th.poa-ta-right,
+.poa-table tbody td.poa-ta-right,
+.poa-ta-right {
+  text-align: right;
+}
+
+.poa-table thead th.poa-ta-center,
+.poa-table tbody td.poa-ta-center,
+.poa-ta-center {
+  text-align: center;
 }
 
 .poa-table tbody tr:last-child td {
@@ -423,6 +485,7 @@
   font-weight: 600;
   color: var(--poa-text);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .poa-cell-strong {
@@ -430,14 +493,24 @@
   color: var(--poa-text);
 }
 
+.poa-cell-ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .poa-subtext {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--poa-text-muted);
   margin-top: 2px;
 }
 
+.poa-subtext-nowrap {
+  white-space: nowrap;
+}
+
 .poa-item-ellipsis {
-  max-width: clamp(180px, 24vw, 340px);
+  width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -447,21 +520,16 @@
 .poa-method-tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-size: 0.75rem;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--poa-border);
+  font-size: 0.73rem;
   font-weight: 500;
-  text-transform: lowercase;
-  background: #f3f4f6;
+  text-transform: capitalize;
+  background: var(--poa-surface-muted);
   color: var(--poa-text-secondary);
-}
-
-.poa-ta-right {
-  text-align: right;
-}
-
-.poa-ta-center {
-  text-align: center;
+  white-space: nowrap;
 }
 
 .poa-num {
@@ -484,9 +552,10 @@
 .poa-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -524,20 +593,20 @@
 
 /* Empty State */
 .poa-empty {
-  padding: clamp(32px, 5vw, 56px) 20px;
+  padding: clamp(28px, 4vw, 48px) 20px;
   text-align: center;
 }
 
 .poa-empty-title {
   margin: 0 0 6px;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 600;
   color: var(--poa-text);
 }
 
 .poa-empty-sub {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   color: var(--poa-text-muted);
 }
 
@@ -550,11 +619,11 @@
   justify-content: center;
   gap: 6px;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 13px;
   border-radius: var(--poa-radius-sm);
   border: 1px solid transparent;
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -565,9 +634,9 @@
 }
 
 .poa-btn-sm {
-  height: 32px;
-  padding: 0 12px;
-  font-size: 0.8rem;
+  height: 31px;
+  padding: 0 11px;
+  font-size: 0.79rem;
 }
 
 .poa-btn-primary {
@@ -665,7 +734,7 @@
 }
 
 /* =========================================================
-   8. Modal Detail & Reject Modal (Viewport-Adaptive)
+   8. Modal Detail, Reject & Create PO Manual
    ========================================================= */
 .poa-modal-backdrop {
   position: fixed;
@@ -695,13 +764,24 @@
   width: min(95vw, 780px);
 }
 
+.poa-modal-create {
+  width: min(95vw, 760px);
+}
+
+.poa-create-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .poa-detail-head,
 .poa-modal-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: clamp(14px, 1.8vw, 20px) clamp(16px, 2vw, 24px);
+  padding: 16px 22px;
   border-bottom: 1px solid var(--poa-border);
   flex-shrink: 0;
 }
@@ -736,11 +816,100 @@
   gap: 8px;
 }
 
-.poa-detail-title {
+.poa-detail-title,
+.poa-modal-title {
   margin: 0;
-  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
   font-weight: 700;
   color: var(--poa-text);
+}
+
+/* Create PO Form Grid */
+.poa-create-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr;
+  gap: 12px;
+}
+
+.poa-create-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.poa-create-item-card {
+  border: 1px solid var(--poa-border);
+  border-radius: var(--poa-radius-md);
+  padding: 12px;
+  background: var(--poa-surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.poa-create-item-row {
+  display: grid;
+  grid-template-columns: 2fr 0.7fr 0.8fr 1.1fr 34px;
+  gap: 8px;
+  align-items: end;
+}
+
+.poa-mini-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--poa-text-muted);
+}
+
+.poa-create-item-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poa-item-remove-btn {
+  width: 34px;
+  height: 38px;
+  border-radius: var(--poa-radius-sm);
+  border: 1px solid var(--poa-border);
+  background: var(--poa-surface);
+  color: var(--poa-danger);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.poa-item-remove-btn:hover:not(:disabled) {
+  background: var(--poa-danger-soft);
+  border-color: var(--poa-danger-border);
+}
+
+.poa-item-remove-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.poa-create-item-sub {
+  font-size: 0.78rem;
+  color: var(--poa-text-secondary);
+  text-align: right;
+}
+
+.poa-total-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.poa-total-preview-val {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--poa-primary);
 }
 
 /* Stepper */
@@ -748,7 +917,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  padding: 14px clamp(16px, 2vw, 24px);
+  padding: 14px 22px;
   background: var(--poa-surface-muted);
   border-bottom: 1px solid var(--poa-border);
   flex-shrink: 0;
@@ -834,13 +1003,15 @@
 /* Scrollable Modal Body */
 .poa-detail-body,
 .poa-modal-body {
-  padding: clamp(14px, 1.8vw, 20px) clamp(16px, 2vw, 24px);
+  padding: 18px 22px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   flex: 1 1 auto;
   min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
 .poa-detail-info-grid {
@@ -964,7 +1135,7 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .poa-field-label {
@@ -1059,7 +1230,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 14px clamp(16px, 2vw, 24px);
+  padding: 13px 22px;
   border-top: 1px solid var(--poa-border);
   background: var(--poa-surface-muted);
   flex-shrink: 0;
@@ -1087,23 +1258,24 @@
   margin-left: auto;
 }
 
+.poa-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
 .poa-textarea {
   width: 100%;
-  min-height: 92px;
-  padding: 10px 12px;
+  min-height: 78px;
+  padding: 9px 12px;
   resize: vertical;
 }
 
 /* =========================================================
-   9. Container Queries (Adaptive to Sidebar & Monitor Width)
+   9. Container Queries
    ========================================================= */
-
-/* Laptop kecil / saat sidebar terbuka (< 980px area konten) */
-@container poa-page (max-width: 980px) {
-  .poa-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+@container poa-page (max-width: 1040px) {
   .poa-panel-head {
     flex-direction: column;
     align-items: stretch;
@@ -1123,7 +1295,12 @@
   }
 }
 
-/* Tablet kecil & Mobile (< 720px area konten): ubah tabel jadi kartu */
+@container poa-page (max-width: 900px) {
+  .poa-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @container poa-page (max-width: 720px) {
   .poa-segmented {
     width: 100%;
@@ -1147,8 +1324,18 @@
     width: 100%;
   }
 
+  .poa-btn-create {
+    width: 100%;
+  }
+
   .poa-table-scroll {
-    overflow-x: visible;
+    max-height: 65dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .poa-table colgroup {
+    display: none;
   }
 
   .poa-table,
@@ -1158,6 +1345,7 @@
     display: block;
     width: 100%;
     min-width: 0;
+    table-layout: auto;
   }
 
   .poa-table thead {
@@ -1180,7 +1368,9 @@
     box-shadow: var(--poa-shadow-card);
   }
 
-  .poa-table tbody td {
+  .poa-table tbody td,
+  .poa-table tbody td:first-child,
+  .poa-table tbody td:last-child {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -1222,14 +1412,14 @@
     text-align: right;
   }
 
+  .poa-subtext-nowrap,
+  .poa-cell-ellipsis,
   .poa-item-ellipsis {
-    max-width: 100%;
     white-space: normal;
     text-align: right;
   }
 }
 
-/* Layar HP sempit (< 460px area konten) */
 @container poa-page (max-width: 460px) {
   .poa-kpi-grid {
     grid-template-columns: 1fr;
@@ -1240,8 +1430,22 @@
    10. Viewport Media Queries (Modal di Tablet & HP)
    ========================================================= */
 @media (max-width: 768px) {
-  .poa-detail-info-grid {
+  .poa-detail-info-grid,
+  .poa-create-grid {
     grid-template-columns: 1fr;
+  }
+
+  .poa-create-item-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .poa-item-col-name {
+    grid-column: 1 / -1;
+  }
+
+  .poa-create-item-end {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
   }
 
   .poa-stepper-bar {
@@ -1253,14 +1457,10 @@
     font-size: 0.68rem;
   }
 
-  .poa-detail-foot {
+  .poa-detail-foot,
+  .poa-modal-foot {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .poa-detail-foot-left {
-    display: flex;
-    justify-content: flex-start;
   }
 
   .poa-detail-foot-actions {

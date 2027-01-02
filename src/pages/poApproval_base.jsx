@@ -1,4 +1,4 @@
-// src/pages/poApproval/poApproval_base.jsx
+// src/pages/poApproval_base.jsx
 import React, { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../layouts/sidebar";
@@ -9,6 +9,7 @@ import PoSummaryBar from "../components/poSummary_bar";
 import PoListPanel from "../components/poList_panel";
 import PoDetailModal from "../components/poDetail_modal";
 import PoRejectModal from "../components/poReject_modal";
+import PoCreateModal from "../components/poCreate_modal";
 import "./dashboard.css";
 import "./poApproval.css";
 
@@ -113,7 +114,7 @@ export default function PoApprovalPage() {
                   onClick={poState.dismissToast}
                   aria-label="Tutup notifikasi"
                 >
-                  ×
+                  &times;
                 </button>
               </div>
             )}
@@ -126,6 +127,7 @@ export default function PoApprovalPage() {
                 totalPoCount={poState.purchaseOrders.length}
                 filteredPos={poState.filteredPos}
                 onOpenDetail={poState.openDetail}
+                onOpenCreate={poState.openCreateModal}
                 statusFilter={poState.statusFilter}
                 onChangeStatusFilter={poState.setStatusFilter}
                 metodeFilter={poState.metodeFilter}
@@ -154,6 +156,12 @@ export default function PoApprovalPage() {
         target={poState.rejectTarget}
         onClose={poState.closeRejectModal}
         onConfirmReject={poState.confirmReject}
+      />
+
+      <PoCreateModal
+        isOpen={poState.isCreateModalOpen}
+        onClose={poState.closeCreateModal}
+        onSubmit={poState.createManualPo}
       />
     </div>
   );

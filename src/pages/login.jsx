@@ -5,12 +5,11 @@ import { useNavigate } from "react-router-dom";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export default function Login({ onSuccess }) {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -26,12 +25,20 @@ export default function Login({ onSuccess }) {
       const res = await fetch(`${API_URL}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.email.trim(), password: form.password }),
+        body: JSON.stringify({
+          email: form.email.trim(),
+          password: form.password,
+        }),
       });
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data.message || (res.status === 401 ? "Email atau password salah" : "Login gagal, coba lagi"));
+        setError(
+          data.message ||
+            (res.status === 401
+              ? "Email atau password salah"
+              : "Login gagal, coba lagi"),
+        );
         return;
       }
       if (!data.token) {
@@ -39,11 +46,10 @@ export default function Login({ onSuccess }) {
         return;
       }
 
-
-      localStorage.setItem("nama", data.user.nama)
+      localStorage.setItem("nama", data.user.nama);
       localStorage.setItem("token", data.token);
       if (onSuccess) onSuccess(data);
-      navigate("/dashboard")
+      navigate("/dashboard");
     } catch {
       setError("Tidak bisa terhubung ke server");
     } finally {
@@ -87,7 +93,11 @@ export default function Login({ onSuccess }) {
             autoComplete="current-password"
             required
           />
-          <button type="button" className="toggle-password" onClick={() => setShowPassword(!showPassword)}>
+          <button
+            type="button"
+            className="toggle-password"
+            onClick={() => setShowPassword(!showPassword)}
+          >
             {showPassword ? "Sembunyikan" : "Lihat"}
           </button>
         </div>
