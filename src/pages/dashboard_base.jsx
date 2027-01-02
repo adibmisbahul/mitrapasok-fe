@@ -51,18 +51,21 @@ function Dashboard() {
   const [logs, setLogs] = useState(INITIAL_ACTIVITY_LOGS);
   const [poFeedback, setPoFeedback] = useState(null);
   const logSeqRef = useRef(0);
-  const token = localStorage.getItem("token")
-  const [account, setAccount] = useState([])
+  const token = localStorage.getItem("token");
+  const [account, setAccount] = useState([]);
 
- const getHistoryPo = async() => {
-  const response = await axios.get("http://localhost:3000/api/purchase-orders",{
-    headers: {
+  const getHistoryPo = async () => {
+    const response = await axios.get(
+      "http://localhost:3000/api/purchase-orders",
+      {
+        headers: {
           Authorization: `Bearer ${token}`,
         },
-  })
-  const data = response.data
-  setHistory(data)
- }
+      },
+    );
+    const data = response.data;
+    setHistory(data);
+  };
 
   const GetDataApprovals = async () => {
     try {
@@ -75,7 +78,7 @@ function Dashboard() {
 
       const list = Array.isArray(response.data)
         ? response.data
-        : response.data?.data ?? [];
+        : (response.data?.data ?? []);
 
       let menunggu = 0;
       let approved = 0;
@@ -94,49 +97,68 @@ function Dashboard() {
       }
 
       const totalDataApproval = [
-        { key: "pending", label: "Menunggu", count: menunggu},
+        { key: "pending", label: "Menunggu", count: menunggu },
         { key: "approved", label: "Disetujui", count: approved },
-        { key: "rejected", label: "Ditolak", count: rejected},
-      ]
-      setApprovals(totalDataApproval)
+        { key: "rejected", label: "Ditolak", count: rejected },
+      ];
+      setApprovals(totalDataApproval);
     } catch (error) {
       console.error("Gagal mengambil data approvals:", error);
       throw error;
     }
   };
 
+  const getLogActivity = async () => {
+    const response = await axios("http://localhost:3000/api/logs", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    setLogs(response.data);
+  };
 
-  const getLogActivity = async() => {
-    const response = await axios("http://localhost:3000/api/logs",{
-      headers:{
-        Authorization:`Bearer ${token}`
-      }
-    })
-    setLogs(response.data)
-  }
-
-  const getDataAccount = async() => {
-    const response = await axios("http://localhost:3000/api/dashboard",{
-      headers:{
-        Authorization:`Bearer ${token}`
-      }
-    })
+  const getDataAccount = async () => {
+    const response = await axios("http://localhost:3000/api/dashboard", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
     const data = [
-    { kode: "1101", nama: "Kas", tipe: "aset", saldo: response.data.saldoKas },
-    { kode: "1201", nama: "Pembelian", tipe: "aset", saldo: response.data.pembelianBulanIni},
-    { kode: "2101", nama: "Utang", tipe: "utang", saldo: response.data.utang},
-    { kode: "3101", nama: "Jumlah Menunggu", tipe: "modal", saldo: response.data.jumlahMenunggu },
-    ]
-    console.log(response.data)
-    setAccount(data)
-  }
+      {
+        kode: "1101",
+        nama: "Kas",
+        tipe: "aset",
+        saldo: response.data.saldoKas,
+      },
+      {
+        kode: "1201",
+        nama: "Pembelian",
+        tipe: "aset",
+        saldo: response.data.pembelianBulanIni,
+      },
+      {
+        kode: "2101",
+        nama: "Utang",
+        tipe: "utang",
+        saldo: response.data.utang,
+      },
+      {
+        kode: "3101",
+        nama: "Jumlah Menunggu",
+        tipe: "modal",
+        saldo: response.data.jumlahMenunggu,
+      },
+    ];
+    console.log(response.data);
+    setAccount(data);
+  };
 
   useEffect(() => {
-    getDataAccount()
-    getLogActivity()
-    GetDataApprovals()
-    getHistoryPo()
-  },[])
+    getDataAccount();
+    getLogActivity();
+    GetDataApprovals();
+    getHistoryPo();
+  }, []);
 
   // console.log("logs -> ", logs)
   const createLogId = () => {
@@ -152,8 +174,12 @@ function Dashboard() {
   );
 
   const handleSelectMenu = (id) => {
-    setActiveMenu(id);
     setMobileMenuOpen(false);
+    if (id === "po") {
+      navigate("/po-approval");
+      return;
+    }
+    setActiveMenu(id);
   };
 
   const handleUpdatePoItems = (poId, updatedItems) => {
@@ -163,9 +189,7 @@ function Dashboard() {
     const newTotal = calcPoTotal(updatedItems);
 
     setPoQueue((prev) =>
-      prev.map((po) =>
-        po.id === poId ? { ...po, items: updatedItems } : po,
-      ),
+      prev.map((po) => (po.id === poId ? { ...po, items: updatedItems } : po)),
     );
     setHistory((prev) =>
       prev.map((entry) =>
@@ -216,9 +240,7 @@ function Dashboard() {
       const exists = prev.some((entry) => entry.nomor === targetPo.nomor);
       if (exists) {
         return prev.map((entry) =>
-          entry.nomor === targetPo.nomor
-            ? { ...entry, total, status }
-            : entry,
+          entry.nomor === targetPo.nomor ? { ...entry, total, status } : entry,
         );
       }
       return [
@@ -295,10 +317,7 @@ function Dashboard() {
         <main className="mp-main">
           {activeMenu === "overview" ? (
             <div className="mp-bento">
-              <FinanceCard
-                accounts={account}
-                onNavigate={handleSelectMenu}
-              />
+              <FinanceCard accounts={account} onNavigate={handleSelectMenu} />
               <ApprovalStatusCard
                 approvals={approvals}
                 lowStockCount={lowStockCount}
