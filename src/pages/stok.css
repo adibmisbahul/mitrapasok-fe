@@ -1,0 +1,95 @@
+.stok-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mp-gap);
+  color: var(--mp-text);
+}
+.stok-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--mp-gap);
+}
+.stok-card {
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius-card);
+  box-shadow: var(--mp-shadow-card);
+  padding: 14px 16px;
+}
+.stok-summary span {
+  display: block;
+  font-size: 13px;
+  color: var(--mp-text-muted);
+}
+.stok-summary strong {
+  font-size: 24px;
+  color: var(--mp-primary);
+}
+.stok-summary .stok-warn { color: var(--mp-pending); }
+.stok-table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.stok-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.stok-toolbar h2 { margin: 0; font-size: 16px; color: var(--mp-text); }
+.stok-toolbar label { display: flex; gap: 6px; font-size: 13px; }
+.stok-toolbar input { accent-color: var(--mp-primary); }
+.stok-scroll { flex: 1; min-height: 0; overflow: auto; margin-top: 10px; }
+.stok-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.stok-table th,
+.stok-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--mp-border);
+}
+.stok-table th {
+  position: sticky;
+  top: 0;
+  background: var(--mp-surface);
+  color: var(--mp-text-secondary);
+}
+.stok-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--mp-success-soft);
+  color: var(--mp-success);
+}
+.stok-badge--low { background: var(--mp-pending-soft); color: var(--mp-pending); }
+.stok-info { color: var(--mp-text-muted); }
+.stok-info--error { color: var(--mp-danger); }
+
+.stok-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.stok-form select,
+.stok-form input,
+.stok-form button {
+  padding: 8px 10px;
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius-control);
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  font: inherit;
+  font-size: 13px;
+}
+.stok-form input[name="keterangan"] { flex: 1; min-width: 180px; }
+.stok-form button {
+  background: var(--mp-primary);
+  color: var(--mp-on-primary);
+  cursor: pointer;
+}
+.stok-form button:disabled { opacity: 0.6; }
+.stok-form p { width: 100%; margin: 0; font-size: 13px; }
+
+.stok-page { overflow-y: auto; }
+.stok-table-card { flex: none; max-height: 420px; }
+.stok-in { color: var(--mp-success); }
+.stok-out { color: var(--mp-danger); }
