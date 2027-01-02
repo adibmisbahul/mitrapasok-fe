@@ -190,7 +190,7 @@ export const INITIAL_PRICE_COMPARISON = [
 export const INITIAL_PO_QUEUE = [
   {
     id: "po-41",
-    nomor: "PO-2026-041",
+    nomor: "test",
     pemasok: "CV Sumber Jaya",
     metodeBayar: "Tempo 14 Hari",
     alasan: "Stok Tepung di bawah minimum; harga lebih hemat dari UD Makmur.",

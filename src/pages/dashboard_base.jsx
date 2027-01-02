@@ -45,7 +45,7 @@ function Dashboard() {
   /* State data dinaikkan ke sini agar aksi di Card 5 langsung menyinkronkan
      Card 2 (Status Persetujuan) dan Card 6 (Riwayat PO & Log Aktivitas).
      Saat API backend siap, ganti state ini dengan data dari hook/fetch. */
-  const [poQueue, setPoQueue] = useState(INITIAL_PO_QUEUE);
+  const [poQueue, setPoQueue] = useState([]);
   const [approvals, setApprovals] = useState();
   const [history, setHistory] = useState([]);
   const [logs, setLogs] = useState(INITIAL_ACTIVITY_LOGS);
@@ -54,17 +54,51 @@ function Dashboard() {
   const token = localStorage.getItem("token");
   const [account, setAccount] = useState([]);
 
+  const getDataPoQueue = async () => {
+    const config = { headers: { Authorization: `Bearer ${token}` } };
+
+    try {
+      const { data } = await axios.get(
+        `http://localhost:3000/api/approvals?status=menunggu`,
+        config,
+      );
+
+      const list = await Promise.all(
+        data
+          .filter((a) => a.tipe === "po")
+          .map(async (a) => {
+            const res = await axios.get(
+              `http://localhost:3000/api/purchase-orders/${a.refId}`,
+              config,
+            );
+            return { ...res.data, approvalId: a.id };
+          }),
+      );
+
+      console.log("po queue ->", list);
+      setPoQueue(list);
+    } catch (error) {
+      console.log(error.response?.data?.message || error.message);
+    } finally {
+      // setLoading(false);
+    }
+  };
+
   const getHistoryPo = async () => {
-    const response = await axios.get(
-      "http://localhost:3000/api/purchase-orders",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
+    try {
+      const response = await axios.get(
+        "http://localhost:3000/api/purchase-orders",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      },
-    );
-    const data = response.data;
-    setHistory(data);
+      );
+      const data = response.data;
+      setHistory(data);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const GetDataApprovals = async () => {
@@ -149,7 +183,7 @@ function Dashboard() {
         saldo: response.data.jumlahMenunggu,
       },
     ];
-    console.log(response.data);
+    // console.log(response.data);
     setAccount(data);
   };
 
@@ -158,6 +192,7 @@ function Dashboard() {
     getLogActivity();
     GetDataApprovals();
     getHistoryPo();
+    getDataPoQueue();
   }, []);
 
   // console.log("logs -> ", logs)
@@ -275,9 +310,9 @@ function Dashboard() {
   };
 
   const handleResetDemoPo = () => {
-    setPoQueue(INITIAL_PO_QUEUE);
+    setPoQueue(poQueue);
     setApprovals(INITIAL_APPROVALS);
-    setHistory(INITIAL_PO_HISTORY);
+    setHistory(history);
     setLogs(logs);
     setPoFeedback(null);
   };

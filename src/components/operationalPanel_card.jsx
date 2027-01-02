@@ -85,7 +85,7 @@ function CatalogTab({ rows, isFiltered, panelId, tabId }) {
       Authorization: `Bearer ${token}`
         }
       });
-      console.log(response)
+      // console.log(response)
       // Menangani respons berupa array langsung atau dibungkus properti `data`
       const rawItems = Array.isArray(response.data)
         ? response.data
